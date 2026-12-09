@@ -149,6 +149,15 @@
 .overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px}.tools{flex-wrap:wrap}
 #hero{height:clamp(460px,79svh,950px);display:block;background:var(--wash);position:relative}#hero:before{background-size:cover;opacity:.38}.portrait{position:absolute;inset:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;background:transparent;border:0;cursor:zoom-in}.portrait img{object-fit:contain;object-position:72% center;background:transparent}.heroText{position:absolute;bottom:7%;left:4%;padding:20px!important;background:color-mix(in srgb,var(--surface) 92%,transparent);border-radius:8px;pointer-events:none;max-width:48%!important}.portrait-viewer{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:#111;padding:0}.portrait-viewer[open]{display:grid;place-items:center}.portrait-viewer img{width:100%;height:100%;object-fit:contain;min-height:0}.portrait-viewer button{position:absolute;top:14px;right:14px}
 @media(max-width:690px){.overview-grid{grid-template-columns:1fr}#hero{height:79svh;min-height:410px}.portrait img{object-position:center top;height:100%;padding-bottom:104px}.heroText{bottom:0;left:0;right:0;max-width:none!important;padding:12px!important}.tools{row-gap:6px}}
+</style><style>
+@media(min-width:691px){
+#hero{--frame-height:clamp(390px,65svh,740px);display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);grid-template-rows:var(--frame-height);gap:18px;height:auto;min-height:0;border:0;border-radius:0;background:transparent;overflow:visible}
+#hero:before{inset:0 0 0 auto;width:calc((100% - 18px)*.55);border:1px solid var(--line);border-radius:8px;box-sizing:border-box;background-color:var(--wash);background-position:right bottom;background-size:auto 78%;opacity:.85}
+#hero .portrait{position:relative;inset:auto;grid-area:1/1;width:100%;height:100%;max-height:none;aspect-ratio:auto;overflow:hidden;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--surface);box-shadow:0 2px 6px #23312510}
+#hero .portrait img{object-fit:contain;object-position:center;background:#eeeae1;border-radius:4px}
+#hero .heroText{grid-area:1/2;position:relative;inset:auto;align-self:start;max-width:none!important;margin:0;padding:clamp(28px,4vw,60px)!important;background:linear-gradient(to bottom,var(--wash) 74%,transparent);border-radius:8px;pointer-events:auto}
+#hero .heroedit{top:auto;bottom:18px;right:18px}
+}
 </style></head><body>
 <header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button onclick="openCompendium()" class="book"><span data-icon="book"></span>Compendio</button><button onclick="menuToggle()" id="settings" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
 <main class="wrap"><div class="pagetop"><div><div class="eyebrow"><span class="rule"></span> DIARIO DEL PERSONAGGIO</div><h1>Scheda Personaggio</h1></div><div class="tools"><button class="btn" onclick="exportTemplate()">Esporta modello per IA</button><button class="btn" onclick="importSheet()"><span data-icon="upload"></span>Importa</button><button class="btn primary" onclick="exportSheet()"><span data-icon="download"></span>Salva ed esporta</button></div></div>
@@ -16941,11 +16950,11 @@ function normalizeLoadout(value) { return Carry.settings(value); }
     block.append(label(caption,area),copy);
     return block;
   }
-  window.showCharacterExport = function(name, json) {
-    const d=dialog('Esporta personaggio');
+  window.showCharacterExport = function(name, json, template=false) {
+    const d=dialog(template?'Esporta modello per IA':'Esporta personaggio');
     const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
     d.node.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(url),2000),{once:true});
-    d.body.append(el('p','Conserva il file JSON per riaprire questo personaggio su un altro dispositivo.'));
+    d.body.append(el('p',template?'Allega questo file alla tua IA. Se hai già una scheda, allega anche quella. Il modello contiene la richiesta e guida la conversazione fino al JSON da importare.':'Conserva il file JSON per riaprire questo personaggio su un altro dispositivo.'));
     d.actions.append(downloadLink('Scarica '+name,url,name));
     const details=el('details');details.append(el('summary','Copia il JSON'),copyPanel(d,json,'Dati del personaggio'));
     d.body.append(details);d.node.showModal();
@@ -18313,6 +18322,15 @@ function characterTemplate(){
  const character=JSON.parse(JSON.stringify(BLANK_SHEET));
  Object.assign(character.metrics,{spellAbility:'',spellAttack:'',spellDC:''});
  return {format:'codice-avventura',version:1,istruzioni_IA:{
+ incarico:'Se il giocatore ti invia questo modello, anche senza scrivere un messaggio, il suo obiettivo è ottenere una scheda D&D 2024 importabile nel sito. Prendi tu l’iniziativa e guidalo in italiano. Puoi usare gli altri allegati e le informazioni già date nella conversazione.',
+ percorso:[
+ 'Se hai già una scheda completa, trascrivila e passa ai controlli. Con una scheda parziale, chiedi soltanto i dati mancanti o il chiarimento delle contraddizioni che cambiano i valori. Conserva le scelte esplicite del giocatore e del master.',
+ 'Se hai ricevuto solo questo modello, inizia così: Hai già una scheda da caricare (foto, PDF o testo), oppure vuoi creare un personaggio da zero? Attendi la risposta.',
+ 'Per un personaggio nuovo chiedi livello, idea di personaggio e preferenze. Proponi scelte semplici per specie, background, classe ed eventuale sottoclasse. Con il giocatore definisci caratteristiche, talenti, competenze, dotazione e incantesimi pertinenti. Raggruppa poche domande per volta. Chiedi come assegnare i punteggi se manca il metodo del master.',
+ 'Distingui i massimi calcolati dai punti e dagli slot rimasti in sessione. Per una scheda esistente chiedi conferma se lo stato delle risorse è incerto. Usa i valori pieni soltanto quando concordato o per un nuovo personaggio a pieno recupero.',
+ 'Quando i dati bastano, verifica sei caratteristiche in ordine, livelli di classe coerenti con il totale, numeri finiti, quantità valide, valori disponibili entro i massimi applicabili e presenza degli array richiesti. Rimuovi i segnaposto. Mantieni i testi inseriti dal giocatore.',
+ 'Consegna un file scaricabile personaggio.json, se puoi creare allegati. Altrimenti restituisci soltanto il JSON valido da copiare. Il risultato finale contiene format, version e character; ometti istruzioni_IA. Il giocatore userà Importa nel sito.'
+ ],
  obiettivo:'Compila character con i dati forniti dal giocatore. Restituisci un solo oggetto JSON valido UTF-8, senza Markdown, commenti, virgole finali o testo esterno. Conserva format, version e character. Puoi rimuovere istruzioni_IA. Gli esempi qui sotto illustrano la struttura: aggiungili solo se appartengono al personaggio.',
  identita:'Usa stringhe in italiano per name, species, background, className, subclass, campaign, edition e quote. level è un intero positivo. Per più classi aggiungi classLevels come nell’esempio, con somma uguale a level. Prima riga = classe iniziale. theme è un colore #RRGGBB. Lascia portrait vuoto per caricare la foto in seguito.',
  caratteristiche:'stats contiene esattamente sei punteggi (non modificatori): FOR, DES, COS, INT, SAG, CAR. In skills e saves mantieni i nomi e inserisci i bonus finali come numeri, anche negativi.',
@@ -18322,7 +18340,7 @@ function characterTemplate(){
  raccolte:'attacks.hit, damage e range sono testi. Per abilities usa category nonmagical, magical, spell o cantrip; per le magie indica level 0–9. inventory.qty è la quantità; weightKg è il peso UNITARIO in kg: omettilo se sconosciuto. carryState: packed, equipped, stored oppure magic. coins.value è il numero di monete di ciascun tipo. conditions è una lista di stringhe. journalText è testo libero; journalEntries contiene giornate datate. Non inventare uno storico di avanzamento.',
  esempi:{classLevels:[{name:'Guerriero',level:1,subclass:''}],resources:[{name:'Slot incantesimo · livello 1',value:2,max:2,note:'',category:'magical'}],attacks:[{name:'Pugnale',hit:'+4',damage:'1d4+2 perforanti',range:'1,5 m',category:'physical'}],abilities:[{name:'Luce',type:'Trucchetto',category:'cantrip',level:0,cost:'Nessuno slot',description:'Illumina un oggetto.'}],inventory:[{name:'Corda',qty:1,note:'15 m',carryState:'packed'}],notes:[{name:'Da confermare',text:'Lingue da concordare con il master.'}],journalEntries:[{date:'12 Mirtul',title:'Arrivo al porto',text:'Racconto della giornata.'}],conditions:['Prono']}},character};
 }
-function exportTemplate(){showCharacterExport('modello-personaggio-IA.json',JSON.stringify(characterTemplate(),null,2))}
+function exportTemplate(){showCharacterExport('modello-personaggio-IA.json',JSON.stringify(characterTemplate(),null,2),true)}
 function expandPortrait(){
  if(!sheet.portrait){openEditor('profile');return}
  const d=document.createElement('dialog');d.className='portrait-viewer';d.setAttribute('aria-label','Ritratto di '+sheet.name);
