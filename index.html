@@ -158,7 +158,7 @@
 #hero .heroText{grid-area:1/2;position:relative;inset:auto;align-self:start;max-width:none!important;margin:0;padding:clamp(28px,4vw,60px)!important;background:linear-gradient(to bottom,var(--wash) 74%,transparent);border-radius:8px;pointer-events:auto}
 #hero .heroedit{top:auto;bottom:18px;right:18px}
 }
-</style></head><body>
+</style><style>.action-tags{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0}.ak,.aw{display:inline-block;font:600 12px/1.35 system-ui;padding:3px 7px;border-radius:4px}.ak{background:#e5ebe3;color:#294d39}.ak-bonus{background:#f4e4bc;color:#704b11}.ak-shared,.ak-reaction{background:#efe2f2;color:#65386b}.aw{background:#eeeeea;color:#454d46}.action-trigger{display:block;color:var(--muted);font:13px/1.45 system-ui}.turn-guide{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin-bottom:15px}.turn-guide summary{cursor:pointer;font-weight:600}.turn-guide p{margin:8px 0}.se-field select{max-width:100%;padding:8px}</style></head><body>
 <header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button onclick="openCompendium()" class="book"><span data-icon="book"></span>Compendio</button><button onclick="menuToggle()" id="settings" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
 <main class="wrap"><div class="pagetop"><div><div class="eyebrow"><span class="rule"></span> DIARIO DEL PERSONAGGIO</div><h1>Scheda Personaggio</h1></div><div class="tools"><button class="btn" onclick="exportTemplate()">Esporta modello per IA</button><button class="btn" onclick="importSheet()"><span data-icon="upload"></span>Importa</button><button class="btn primary" onclick="exportSheet()"><span data-icon="download"></span>Salva ed esporta</button></div></div>
 <section id="hero"></section><nav id="tabs" aria-label="Sezioni della scheda"></nav><div id="view"></div><footer><span class="footbrand">◈ D&amp;D</span><span id="status">Salvataggio locale nel browser</span><button onclick="openCompendium()">Regole e fonti</button></footer></main><div role="status" id="toast" hidden></div>
@@ -17285,6 +17285,12 @@ function editDay(index){
         grid.append(list);
       }
     }
+    if(['abilities','attacks'].includes(section)){
+      const mode=el('select');mode.add(new Option('Automatico',''));Object.entries(timingLabels).forEach(([k,v])=>mode.add(new Option(v[0],k)));mode.value=obj.actionKind||'';
+      const wrap=el('label',{class:'se-field'},'Costo in azioni');wrap.append(mode);grid.append(wrap);mode.onchange=()=>{obj.actionKind=mode.value;dirty=true};
+      field(grid,'Quando (opzionale)',obj.turnWindow||'',v=>obj.turnWindow=v);
+      field(grid,'Innesco (opzionale)',obj.actionTrigger||'',v=>obj.actionTrigger=v);
+    }
     parent.append(grid);
   }
   function encodeImage(file) {
@@ -17631,6 +17637,7 @@ function editDay(index){
           detail.append(el('p',item.category+' · '+weight,'cx-source'));
         }
         if(item.englishName)detail.append(el('p',item.englishName,'cx-source'));
+        if(item.isSpell){const timing=el('div');timing.innerHTML=actionBadges(item);detail.append(timing);}
         if(item.isSpell) {const dl=el('dl',undefined,'cx-facts'); spellFacts(item).forEach(([k,v])=>{const cell=el('div'); cell.append(el('dt',k),el('dd',String(v))); dl.append(cell);});detail.append(dl);}
         detail.append(el('div',item.description||'Consulta la fonte per i dettagli.','cx-description'));
         if(item.source) {const source=el('p',undefined,'cx-source'); const val=String(item.source); if(/^https:\/\//.test(val))source.append(link('Apri la fonte',val)); else source.textContent=val; detail.append(source);}
@@ -18286,10 +18293,36 @@ function resources(full,group='all'){
 }
 function metrics(){const m=sheet.metrics;return panel('Statistiche rapide','gauge','metrics','<div class="metrics">'+[['shield',m.ca,'Classe armatura'],['bolt',sign(m.initiative),'Iniziativa'],['wind',fmt(m.speed)+' m','Velocità'],['target',sign(m.proficiency),'Competenza']].map(([i,v,l])=>'<div class="metric">'+icon(i)+'<strong>'+esc(v)+'</strong><small>'+l+'</small></div>').join('')+'</div>')}
 function stats(){return panel('Caratteristiche','die','stats','<div class="stats">'+sheet.stats.map((v,i)=>'<div class="stat"><label>'+['FOR','DES','COS','INT','SAG','CAR'][i]+'</label><strong>'+esc(v)+'</strong><span>'+sign(Math.floor((v-10)/2))+'</span></div>').join('')+'</div>')}
+const timingLabels={attack:['1 attacco','Nel tuo turno'],action:['Azione','Nel tuo turno'],bonus:['Azione bonus','Nel tuo turno'],reaction:['Reazione','Al verificarsi dell’innesco'],shared:['Stessa reazione','Durante la reazione iniziale'],passive:['Passiva','Sempre, se applicabile'],rider:['Nessuna azione aggiuntiva','Quando si verifica la condizione'],long:['Lancio prolungato','Più turni'],unknown:['Tempo da specificare','Consulta la capacità']};
+const spellClock=new Map([...SPELLS,...PHB_SPELLS].flatMap(s=>[s.name,s.englishName,...(s.aliases||[])].filter(Boolean).map(n=>[n.toLocaleLowerCase('it').trim(),s.time])));
+function timingInfo(a,attack=false){
+ const name=String(a.name||'').trim().toLowerCase(),type=String(a.type||'').toLowerCase(),spell=a.isSpell||['spell','cantrip'].includes(abilityCategory(a));
+ const time=String(a.time||(spell&&spellClock.get(name))||'');
+ let k='unknown',trigger='',label='';
+ if(time){
+  if(/^reazione/i.test(time)){k='reaction';trigger=time.replace(/^.*?(?=quando)/i,'')}
+  else if(/^azione bonus/i.test(time)){k='bonus';trigger=time.replace(/^azione bonus\s*(?:che l'incantatore effettua\s*|·\s*)?/i,'')}
+  else if(/^azione/i.test(time)){k='action';if(time!=='azione')label=time}
+  else{k='long';label=time}
+ }else if(name==='contrattacco deviato'){k='shared';trigger='Quando Deviare attacchi riduce il danno a zero.'}
+ else if(name==='attacco extra'){k='attack';label='Incluso nell’azione Attacco'}
+ else if(attack){k=a.category==='magical'?'unknown':'attack'}
+ else if(type==='azione bonus')k='bonus';
+ else if(type==='azione')k='action';
+ else if(type==='reazione'){k='reaction';trigger=({'caduta lenta':'Quando cadi.','deviare attacchi':'Quando ti colpisce un attacco che comprende danni contundenti, perforanti o taglienti.','attacco di opportunità':'Quando una creatura visibile lascia la tua portata usando movimento, azione, azione bonus o reazione, salvo eccezioni.'})[name]||a.description?.split(/(?<=[.!?])\s/)[0]||''}
+ else if(/passiv/i.test(type+' '+a.cost))k='passive';
+ else if(/al posto di un colpo/.test(type))k='attack';
+ else if(/su (un )?colpo|iniziativa/.test(type)||['lottatore','combattente da taverna'].includes(name)){k='rider';trigger=type==='talento'?'Quando si applica uno degli effetti del talento.':a.type}
+ if(Object.hasOwn(timingLabels,a.actionKind)&&a.actionKind!==k){k=a.actionKind;label='';trigger=''}
+ return {k,label:label||timingLabels[k][0],when:a.turnWindow||(label.includes('8 ore')?'Secondo la modalità scelta':timingLabels[k][1]),trigger:a.actionTrigger||trigger};
+}
+function actionBadges(a,attack=false){const t=timingInfo(a,attack);return '<span class="action-tags"><span class="ak ak-'+t.k+'">'+esc(t.label)+'</span><span class="aw">'+esc(t.when)+'</span></span>'+(t.trigger?'<small class="action-trigger">'+esc(t.trigger)+'</small>':'')}
+function turnGuide(){return '<details class="turn-guide"><summary>Azioni, bonus e reazioni durante il round</summary><p><b>Nel tuo turno</b> hai un’azione e puoi usare una sola azione bonus se una capacità te lo permette. Con l’azione Attacco effettui uno o più attacchi secondo i tuoi privilegi.</p><p><b>Reazione</b> • Puoi usarla anche nel tuo turno. Dopo averla spesa, la recuperi all’inizio del tuo prossimo turno.</p><p><b>Attacco di opportunità</b> • Spendi la reazione per un attacco in mischia con un’arma o un colpo senz’armi appena prima che una creatura visibile esca dalla tua portata usando il proprio movimento, azione, bonus o reazione. Disimpegno, teletrasporto e spostamento imposto senza usare tali risorse normalmente lo evitano.</p><p><b>Preparare</b> • Nel tuo turno spendi l’azione e dichiari un innesco percepibile. Prima del tuo prossimo turno puoi reagire subito dopo l’innesco. Per preparare una magia con tempo di lancio di un’azione, la lanci ora pagando il costo e mantieni la concentrazione fino al rilascio.</p></details>'}
+
 function attacks(magical=false){
   const list=sheet.attacks.filter(a=>(a.category==='magical')===magical);
   if(magical&&!list.length)return '';
-  const table=list.length?'<table class="rows"><thead><tr><th>Attacco</th><th>Tiro / CD</th><th>Danni</th><th>Portata</th></tr></thead><tbody>'+list.map(a=>'<tr>'+[a.name,a.hit,a.damage,a.range].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>':empty('attacks');
+  const table=list.length?'<table class="rows"><thead><tr><th>Attacco</th><th>Tiro / CD</th><th>Danni</th><th>Portata</th></tr></thead><tbody>'+list.map(a=>'<tr>'+[a.name,a.hit,a.damage,a.range].map((v,i)=>'<td>'+esc(v)+(i===0?actionBadges(a,true):'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>':empty('attacks');
   return panel(magical?'Attacchi magici':'Attacchi fisici',magical?'spark':'swords','attacks',table);
 }
 function vals(title,k,i){return panel(title,i,k,'<div class="twolist">'+sheet[k].map(o=>'<div class="valrow"><span>'+esc(o.name)+'</span><b>'+esc(sign(o.value))+'</b></div>').join('')+'</div>')}
@@ -18304,7 +18337,7 @@ function abilityGroup(category,title,ico){
     const group=abilityCategory(a);
     if(group!==category)return '';
     const prep=group==='spell'?'<label class="prep"><input type="checkbox" onchange="prepareSpell('+i+',this.checked)" '+(a.prepared?'checked':'')+'> Preparato</label>':'';
-    return '<details class="detail"><summary>'+esc(a.name)+' <small>'+esc([a.type,a.cost].filter(Boolean).join(' · '))+'</small></summary>'+prep+'<p>'+esc(a.description)+'</p></details>';
+    return '<details class="detail"><summary>'+esc(a.name)+' <small>'+esc([a.type,a.cost].filter(Boolean).join(' · '))+'</small>'+actionBadges(a)+'</summary>'+prep+'<p>'+esc(a.description)+'</p></details>';
   }).join('');
   const catalog=category==='spell'||category==='cantrip';
   const fallback=catalog?'<button class="miniLink" onclick="openCompendium(\''+(category==='cantrip'?'Trucchetto':'Incantesimo')+'\')">Scegli '+(category==='cantrip'?'un trucchetto':'un incantesimo')+'</button>':empty('abilities');
@@ -18337,6 +18370,7 @@ function characterTemplate(){
  metriche:'ca=classe armatura, initiative=bonus iniziativa, speed=metri per turno, proficiency=bonus competenza, passive=Percezione passiva, xp=PE, dc=CD capacità. spellAbility=caratteristica magica, spellAttack=bonus attacco magico e spellDC=CD incantesimi. Per i tre campi magici inutilizzati usa stringhe vuote.',
  compilazione:'Mantieni tutte le chiavi già presenti in character. Rimuovi i record inapplicabili, conservando gli array anche se vuoti. Per ogni nuovo record includi tutte le chiavi dell’esempio pertinente. Usa stringhe vuote per testo assente. I valori iniziali sono segnaposto. Chiedi al giocatore i dati meccanici essenziali mancanti; annota gli altri dubbi in notes. Non inventare tesori, capacità, progressi o risorse spese.',
  risorse:'resources.value = quantità disponibile, max = capacità totale; max 0 indica assenza di tetto per i contatori liberi. Usa contatori separati per PF, PF temporanei, dadi vita e slot per livello. category physical o magical. Ometti restRule per il riconoscimento automatico.',
+ tempi:'Per attacchi e capacità personalizzati specifica actionKind (attack, action, bonus, reaction, shared, passive, rider o long), turnWindow (momento consentito) e actionTrigger (condizione precisa). Per le magie del catalogo basta il nome esatto. Mantieni separati costo in azioni e costo in risorse.',
  raccolte:'attacks.hit, damage e range sono testi. Per abilities usa category nonmagical, magical, spell o cantrip; per le magie indica level 0–9. inventory.qty è la quantità; weightKg è il peso UNITARIO in kg: omettilo se sconosciuto. carryState: packed, equipped, stored oppure magic. coins.value è il numero di monete di ciascun tipo. conditions è una lista di stringhe. journalText è testo libero; journalEntries contiene giornate datate. Non inventare uno storico di avanzamento.',
  esempi:{classLevels:[{name:'Guerriero',level:1,subclass:''}],resources:[{name:'Slot incantesimo · livello 1',value:2,max:2,note:'',category:'magical'}],attacks:[{name:'Pugnale',hit:'+4',damage:'1d4+2 perforanti',range:'1,5 m',category:'physical'}],abilities:[{name:'Luce',type:'Trucchetto',category:'cantrip',level:0,cost:'Nessuno slot',description:'Illumina un oggetto.'}],inventory:[{name:'Corda',qty:1,note:'15 m',carryState:'packed'}],notes:[{name:'Da confermare',text:'Lingue da concordare con il master.'}],journalEntries:[{date:'12 Mirtul',title:'Arrivo al porto',text:'Racconto della giornata.'}],conditions:['Prono']}},character};
 }
@@ -18360,8 +18394,8 @@ function draw(){const s=sheet;document.documentElement.style.setProperty('--acce
 document.querySelector('#tabs').innerHTML=tabs.map(([t,i],n)=>'<button class="tab '+(active===n?'active':'')+'" '+(active===n?'aria-current="page"':'')+' onclick="go('+n+')">'+icon(i)+t+'</button>').join('');
 const views=[
   ()=>'<div class="overview-grid">'+metrics()+stats()+vals('Abilità','skills','die')+resources(allResources,'physical')+moreStats()+notes()+'</div>',
-  ()=>cols(attacks()+abilityGroup('nonmagical','Tecniche e capacità','swords'),conditions()+vals('Tiri salvezza','saves','shield')),
-  ()=>'<div class="sectionaction">'+picker('Cerca incantesimo','Incantesimo')+picker('Cerca trucchetto','Trucchetto')+'</div>'+cols(abilityGroup('spell','Incantesimi','book')+abilityGroup('cantrip','Trucchetti','spark')+abilityGroup('magical','Altre capacità magiche','spark'),magicStats()+resources(true,'magic')+attacks(true)),
+  ()=>turnGuide()+cols(attacks()+abilityGroup('nonmagical','Tecniche e capacità','swords'),conditions()+vals('Tiri salvezza','saves','shield')),
+  ()=>turnGuide()+'<div class="sectionaction">'+picker('Cerca incantesimo','Incantesimo')+picker('Cerca trucchetto','Trucchetto')+'</div>'+cols(abilityGroup('spell','Incantesimi','book')+abilityGroup('cantrip','Trucchetti','spark')+abilityGroup('magical','Altre capacità magiche','spark'),magicStats()+resources(true,'magic')+attacks(true)),
   ()=>inventoryView(),()=>journalView()
 ];
 document.getElementById('view').innerHTML=views[active]();}
