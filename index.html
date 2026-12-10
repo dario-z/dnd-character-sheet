@@ -166,7 +166,7 @@
 #hero .heroText{grid-area:1/2;position:relative;inset:auto;align-self:center;max-width:none!important;margin:0;padding:clamp(24px,4vw,60px) clamp(20px,4vw,60px) 72px!important;background:transparent;pointer-events:auto}
 #hero .heroedit{grid-area:1/2;position:relative;inset:auto;align-self:end;justify-self:end;margin:12px}
 @media(max-width:690px){#hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:12px}#hero .portrait img{max-width:100%;max-height:74svh}#hero:before,#hero .heroText,#hero .heroedit{grid-area:2/1}#hero .heroText{padding:18px 48px 18px 18px!important}#hero .heroedit{align-self:start}}
-</style></head><body>
+</style><style>body{background:var(--bg);color:var(--ink)}:root{--surface:color-mix(in srgb,var(--bg) 94%,var(--ink));--wash:color-mix(in srgb,var(--bg) 88%,var(--accent));--muted:color-mix(in srgb,var(--ink) 80%,var(--bg))}.panel,.tab:not(.active){background:var(--surface);color:var(--ink)}.grip{color:var(--ink);background:transparent;border:0;cursor:grab;touch-action:none;font-size:20px;padding:8px}#loreRows article{border-bottom:1px solid var(--line);line-height:1.55}</style></head><body>
 <header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button onclick="openCompendium()" class="book"><span data-icon="book"></span>Compendio</button><button onclick="menuToggle()" id="settings" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
 <main class="wrap"><div class="pagetop"><div><div class="eyebrow"><span class="rule"></span> DIARIO DEL PERSONAGGIO</div><h1>Scheda Personaggio</h1></div><div class="tools"><button class="btn" onclick="exportTemplate()">Esporta modello per IA</button><button class="btn" onclick="importSheet()"><span data-icon="upload"></span>Importa</button><button class="btn primary" onclick="exportSheet()"><span data-icon="download"></span>Salva ed esporta</button></div></div>
 <section id="hero"></section><nav id="tabs" aria-label="Sezioni della scheda"></nav><div id="view"></div><footer><span class="footbrand">◈ D&amp;D</span><span id="status">Salvataggio locale nel browser</span><button onclick="openCompendium()">Regole e fonti</button></footer></main><div role="status" id="toast" hidden></div>
@@ -17149,6 +17149,9 @@ function editDay(index){
     out.conditions = input.conditions.map(v => str(v,'condizione'));
     if (!colorRx.test(input.theme)) throw Error('Colore del tema non valido.');
     out.theme = input.theme;
+    out.backgroundColor=colorRx.test(input.backgroundColor)?input.backgroundColor:'#f6f4ea';
+    out.textColor=colorRx.test(input.textColor)?input.textColor:'#252c26';
+    out.overviewOrder=Array.isArray(input.overviewOrder)?[...new Set(input.overviewOrder.filter(n=>Number.isInteger(n)&&n>=0&&n<6))]:[];
     const pic = input.portrait;
     if (typeof pic !== 'string' || (pic && !bundledPortrait(pic) && (pic.length > 6000000 || !imageRx.test(pic)))) throw Error('Ritratto non valido.');
     out.portrait = bundledPortrait(pic) ? DEFAULT_SHEET.portrait : pic;
@@ -17394,8 +17397,14 @@ function editDay(index){
     }
     picker.addEventListener('input',()=>select(picker.value));
     label.append(picker,value); body.append(label);
+    const controls={};
+    const palette={Prugna:['#f5edf6','#38243c'],Bordeaux:['#faeeee','#41242b'],Foresta:['#eef4e9','#223829'],Oceano:['#eaf3f8','#193448'],Ambra:['#faf2dd','#49381d'],Grafite:['#eef0f2','#27313a'],Lavanda:['#f2effa','#302646'],Notte:['#242938','#ececf5']};
+    Object.assign(presets,{Lavanda:'#76619d',Notte:'#6778a9'});
+    for(const [key,title,base] of [['backgroundColor','Sfondo','#f6f4ea'],['textColor','Testo','#252c26']]){
+      const l=el('label',{class:'se-color'},title),c=el('input',{type:'color',value:draft[key]||base});controls[key]=c;l.append(c);body.append(l);c.oninput=()=>{draft[key]=c.value;dirty=true};
+    }
     for (const [name,color] of Object.entries(presets)) {
-      const btn=button(name,()=>select(color),'se-swatch');
+      const btn=button(name,()=>{select(color);const pair=palette[name];for(const [i,key] of ['backgroundColor','textColor'].entries()){draft[key]=pair[i];controls[key].value=pair[i]}},'se-swatch');
       const dot=el('span');dot.style.backgroundColor=color;btn.prepend(dot);
       btn.dataset.color=color;btn.setAttribute('aria-pressed',String(draft.theme.toLowerCase()===color));
       swatches.append(btn);
@@ -18273,8 +18282,8 @@ function icon(k){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sign=n=>Number(n)>0?'+'+n:String(n);
 const fmt=n=>typeof n==='number'?n.toLocaleString('it-IT'):n;
-const tabs=[['Panoramica','grid'],['Combattimento','swords'],['Magie e Trucchetti','spark'],['Inventario','bag'],['Diario','book']];
-let active=0,allResources=false,lastToast;
+const tabs=[['Panoramica','grid'],['Combattimento','swords'],['Magie e Trucchetti','spark'],['Inventario','bag'],['Diario','book'],['Lore','book']];
+let active=0,allResources=true,lastToast;
 window.sheet=loadSheet();
 function toast(m){const t=document.querySelector('#toast');t.hidden=false;t.textContent=m;clearTimeout(lastToast);lastToast=setTimeout(()=>t.hidden=true,3200)}
 function menuToggle(){const m=document.querySelector('#menu');m.hidden=!m.hidden;document.querySelector('#settings').setAttribute('aria-expanded',!m.hidden)}
@@ -18401,6 +18410,25 @@ function expandPortrait(){
  d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});
 }
 
+const lore=[
+ ['Dall’unificazione ai Cento anni neri','Il re elfico Luetor Acqualama unificò Attilan e regnò per 350 anni. La sua morte aprì un secolo di guerre. Si sospetta che alcuni cultisti lo abbiano assassinato.'],
+ ['La Pace di Luetor','Dalla frammentazione di Attilan emersero Nortambia, Arcadia e le Terre Selvagge. La Pace di Luetor pose fine al conflitto fra i due regni. Furti, saccheggi e uno scandalo reale minacciano oggi di riaccendere la guerra.'],
+ ['I poteri di Attilan','Nortambia, regno del serpente, è governata da Ranul III Starmoor e si distingue per la tradizione militare. Arcadia, regno del cervo, è guidata da Dokai Tannus e coltiva le arti e la magia. Nelle Terre Selvagge governano gli Jarl e sopravvivono antiche rovine.'],
+ ['Neo Kirium e la corte','Nella capitale Arielsar, maga di corte e collezionista di artefatti antichi, consiglia il sovrano. Ardag la Tempesta comanda le guardie. Roland, sacerdote e diplomatico, ama la cultura e il vino.'],
+ ['Vratin e Zhonior','Vratin vive di commerci. Sotto le sue strade si dice sorga la Città delle luci, legata alla criminalità. Zhonior, fra le montagne, è famosa per i suoi artigiani e gli oggetti magici.'],
+ ['La forgia di Hjolbrek','Il fabbro nano Hjolbrek Martello Nero ha due figli e apprendisti: Ronth Pugno di Tuono e Carmil Anima di Fuoco. Alla forgia è legato Tarhunn, un drago di ottone.'],
+ ['Malakor e la convocazione reale','Isolata vicino alle Terre Selvagge, Malakor ospita studiosi esoterici e culti oscuri. La famiglia Vane sarebbe uscita vincitrice dalla guerra civile. Nebbia, scomparse e voci di “ospiti ben voluti” accompagnano la crisi. In questo clima arriva la convocazione reale.']
+];
+function loreFilter(q){const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return lore.filter(r=>norm(r.join(' ')).includes(norm(q.trim()))).map(([h,t])=>'<article><h3>'+esc(h)+'</h3><p>'+esc(t)+'</p></article>').join('')||'<p>Nessun risultato.</p>'}
+function loreView(){return '<section class="panel pad"><h2>Nortambia</h2><label>Cerca nella lore <input type="search" oninput="document.getElementById(&quot;loreRows&quot;).innerHTML=loreFilter(this.value)"></label><div id="loreRows">'+loreFilter('')+'</div></section>'}
+function arrangeOverview(){
+ const grid=document.querySelector('.overview-grid');if(!grid)return;
+ const cards=[...grid.children],order=[...new Set([...(sheet.overviewOrder||[]),...cards.keys()])];let from;
+ function move(i,j){if(i===j||i==null||j==null)return;const next=order.filter(n=>n!==i);next.splice(order.indexOf(j),0,i);sheet.overviewOrder=next;saveSheet();draw()}
+ for(const [pos,i] of order.entries()){const c=cards[i];if(!c)continue;grid.append(c);const head=c.querySelector('.panelhead'),b=document.createElement('button');b.type='button';b.textContent='⠿';b.className='grip';b.title='Trascina per riordinare oppure usa le frecce';b.setAttribute('aria-label','Riordina '+head.querySelector('h2').textContent);head.prepend(b);
+ b.onpointerdown=e=>{from=i;b.setPointerCapture(e.pointerId)};b.onpointerup=e=>{const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.overview-grid > .panel');if(target)move(from,cards.indexOf(target));from=null};b.onpointercancel=()=>{from=null};b.onkeydown=e=>{const d={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(d){e.preventDefault();move(i,order[pos+d]);document.querySelectorAll('.grip')[Math.max(0,Math.min(order.length-1,pos+d))]?.focus()}}
+ }
+}
 function readableAccent(color){
   const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16));
   const luminance=()=>rgb.reduce((l,v,i)=>{const u=v/255;return l+[.2126,.7152,.0722][i]*(u<=.04045?u/12.92:((u+.055)/1.055)**2.4)},0);
@@ -18413,8 +18441,8 @@ const views=[
   ()=>'<div class="overview-grid">'+metrics()+stats()+vals('Abilità','skills','die')+resources(allResources,'physical')+moreStats()+notes()+'</div>',
   ()=>turnGuide()+cols(attacks()+abilityGroup('nonmagical','Tecniche e capacità','swords'),conditions()+vals('Tiri salvezza','saves','shield')),
   ()=>turnGuide()+'<div class="sectionaction">'+picker('Cerca incantesimo','Incantesimo')+picker('Cerca trucchetto','Trucchetto')+'</div>'+cols(abilityGroup('spell','Incantesimi','book')+abilityGroup('cantrip','Trucchetti','spark')+abilityGroup('magical','Altre capacità magiche','spark'),magicStats()+resources(true,'magic')+attacks(true)),
-  ()=>inventoryView(),()=>journalView()
+  ()=>inventoryView(),()=>journalView(),loreView
 ];
-document.getElementById('view').innerHTML=views[active]();}
+const root=document.documentElement.style;root.setProperty('--bg',s.backgroundColor||'#f6f4ea');root.setProperty('--ink',s.textColor||'#252c26');document.getElementById('view').innerHTML=views[active]();arrangeOverview();}
 document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.icon));document.querySelector('.brand').onclick=e=>{e.preventDefault();go(0)};draw();
 </script></body></html>
