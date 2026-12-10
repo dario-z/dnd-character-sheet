@@ -167,8 +167,8 @@
 #hero .heroedit{grid-area:1/2;position:relative;inset:auto;align-self:end;justify-self:end;margin:12px}
 @media(max-width:690px){#hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:12px}#hero .portrait img{max-width:100%;max-height:74svh}#hero:before,#hero .heroText,#hero .heroedit{grid-area:2/1}#hero .heroText{padding:18px 48px 18px 18px!important}#hero .heroedit{align-self:start}}
 </style><style>body{background:var(--bg);color:var(--ink)}:root{--surface:color-mix(in srgb,var(--bg) 94%,var(--ink));--wash:color-mix(in srgb,var(--bg) 88%,var(--accent));--muted:color-mix(in srgb,var(--ink) 80%,var(--bg))}.panel,.tab:not(.active){background:var(--surface);color:var(--ink)}.grip{color:var(--ink);background:transparent;border:0;cursor:grab;touch-action:none;font-size:20px;padding:8px}#loreRows article{border-bottom:1px solid var(--line);line-height:1.55}</style><style>.resrow[data-resource]{display:flex;align-items:center}.resrow[data-resource] .resbody{flex:1;min-width:0}.lore-entry{border-bottom:1px solid var(--line);padding:14px 0}.lore-entry summary{cursor:pointer;font-weight:bold}.lore-entry img{max-width:min(100%,290px);max-height:350px;object-fit:contain;margin:6px;border-radius:8px}</style><style>
-.valrow.bonus-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:8px;row-gap:5px;padding-block:7px}.bonus-row b{font-variant-numeric:tabular-nums}.bonus-scale{position:relative;grid-column:1/-1;display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.bonus-scale:after{content:"";position:absolute;left:50%;top:-1px;height:6px;border-left:1px solid var(--ink);opacity:.6}.bonus-scale i{position:absolute;height:100%;border-radius:4px}.bonus-scale .positive{left:50%;background:var(--accent)}.bonus-scale .negative{right:50%;background:#c66c38}
-</style><style>.timing-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.timing-filters [aria-pressed=true]{background:var(--accent);color:white}.move-cost{font-size:.8rem;color:var(--ink)}.track.bloodied i{background:#bc7817}.hp-state{background:#ffe0a6;color:#4d3008;padding:2px 6px;border-radius:4px}</style></head><body>
+.valrow.bonus-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:8px;row-gap:5px;padding-block:7px}.bonus-row b{font-variant-numeric:tabular-nums}.bonus-scale{position:relative;grid-column:1/-1;display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.bonus-scale:after{content:"";position:absolute;left:var(--zero);top:-1px;height:6px;border-left:1px solid var(--ink);opacity:.6}.bonus-scale i{position:absolute;height:100%;border-radius:4px}.bonus-scale .positive{left:var(--zero);background:var(--accent)}.bonus-scale .negative{right:calc(100% - var(--zero));background:#c66c38}
+</style><style>.timing-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.timing-filters [aria-pressed=true]{background:var(--accent);color:white}.move-cost{font-size:.8rem;color:var(--ink)}.track.bloodied i{background:#bc7817}.hp-state{background:#ffe0a6;color:#4d3008;padding:2px 6px;border-radius:4px}</style><style>.roll-stat summary,.roll-attack summary{cursor:pointer}.roll-stat summary>span:first-child:before{content:"▸ ";color:var(--muted)}.roll-stat[open] summary>span:first-child:before{content:"▾ "}.roll-stat p,.roll-attack p{padding:8px;margin:0;background:var(--wash);border-radius:6px;line-height:1.45}</style></head><body>
 <header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button onclick="openCompendium()" class="book"><span data-icon="book"></span>Compendio</button><button onclick="menuToggle()" id="settings" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
 <main class="wrap"><div class="pagetop"><div><div class="eyebrow"><span class="rule"></span> DIARIO DEL PERSONAGGIO</div><h1>Scheda Personaggio</h1></div><div class="tools"><button class="btn" onclick="exportTemplate()">Esporta modello per IA</button><button class="btn" onclick="importSheet()"><span data-icon="upload"></span>Importa</button><button class="btn primary" onclick="exportSheet()"><span data-icon="download"></span>Salva ed esporta</button></div></div>
 <section id="hero"></section><nav id="tabs" aria-label="Sezioni della scheda"></nav><div id="view"></div><footer><span class="footbrand">◈ D&amp;D</span><span id="status">Salvataggio locale nel browser</span><button onclick="openCompendium()">Regole e fonti</button></footer></main><div role="status" id="toast" hidden></div>
@@ -18357,19 +18357,36 @@ function actionBadges(a,attack=false){
 }
 function turnGuide(){return '<details class="turn-guide"><summary>Azioni, bonus e reazioni durante il round</summary><p><b>Nel tuo turno</b> hai un’azione e puoi usare una sola azione bonus se una capacità te lo permette. Con l’azione Attacco effettui uno o più attacchi secondo i tuoi privilegi.</p><p><b>Reazione</b> • Puoi usarla anche nel tuo turno. Dopo averla spesa, la recuperi all’inizio del tuo prossimo turno.</p><p><b>Attacco di opportunità</b> • Spendi la reazione per un attacco in mischia con un’arma o un colpo senz’armi appena prima che una creatura visibile esca dalla tua portata usando il proprio movimento, azione, bonus o reazione. Disimpegno, teletrasporto e spostamento imposto senza usare tali risorse normalmente lo evitano.</p><p><b>Preparare</b> • Nel tuo turno spendi l’azione e dichiari un innesco percepibile. Prima del tuo prossimo turno puoi reagire subito dopo l’innesco. Per preparare una magia con tempo di lancio di un’azione, la lanci ora pagando il costo e mantieni la concentrazione fino al rilascio.</p></details>'}
 
+function rollHint(value){
+  return value>0?'Tira 1d20 e aggiungi '+value+'.':value<0?'Tira 1d20 e sottrai '+Math.abs(value)+'.':'Tira 1d20 senza modificatori.';
+}
+function attackHint(a){
+  const hit=String(a.hit||'').trim(), normalized=hit.replace(/−/g,'-').replace(/\s/g,'');
+  const damage=String(a.damage||'').trim();
+  if(/^(?:1d20)?[+-]\d+$/i.test(normalized)||/^\d+$/.test(normalized)){
+    const bonus=Number(normalized.replace(/^1d20/i,''));
+    return 'Per colpire: '+rollHint(bonus)+' Confronta il totale con la CA.'+(damage?'<br>Se colpisci: '+esc(damage)+'.':'');
+  }
+  if(/^(?:CD|DC)\s*\d+/i.test(hit))return 'Il bersaglio effettua il tiro salvezza indicato contro '+esc(hit)+'.'+(damage?'<br>Dettagli della scheda: '+esc(damage):'');
+  return esc(hit||'Tiro da specificare nella scheda.')+(damage?'<br>Effetto: '+esc(damage):'');
+}
 function attacks(magical=false){
   const list=sheet.attacks.filter(a=>(a.category==='magical')===magical&&matchesTiming(a,true));
   if((magical||tabFilters[active]!=='all')&&!list.length)return '';
-  const table=list.length?'<table class="rows"><thead><tr><th>Attacco</th><th>Tiro / CD</th><th>Danni</th><th>Portata</th></tr></thead><tbody>'+list.map(a=>'<tr>'+[a.name,a.hit,a.damage,a.range].map((v,i)=>'<td>'+esc(v)+(i===0?actionBadges(a,true):'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>':empty('attacks');
+  const table=list.length?'<table class="rows"><thead><tr><th>Attacco</th><th>Tiro / CD</th><th>Danni</th><th>Portata</th></tr></thead><tbody>'+list.map(a=>'<tr>'+[a.name,a.hit,a.damage,a.range].map((v,i)=>'<td>'+(i===0?'<details class="roll-attack"><summary>'+esc(v)+'</summary><p>'+attackHint(a)+'</p></details>'+actionBadges(a,true):esc(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table>':empty('attacks');
   return panel(magical?'Attacchi magici':'Attacchi fisici',magical?'spark':'swords','attacks',table);
 }
 function vals(title,k,i){
-  const rows=sheet[k], limit=Math.max(10,...rows.map(o=>Math.abs(Number(o.value))));
+  const rows=sheet[k], values=rows.map(o=>Number(o.value));
+  const min=values.length?Math.min(...values)-1:-1;
+  const max=values.length?Math.max(...values)+1:1;
+  const unit=100/(max-min);
+  const origin=Math.min(max,Math.max(min,0));
   const entries=rows.map(o=>{
-    const value=Number(o.value),width=50*Math.abs(value)/limit;
-    return '<div class="valrow bonus-row"><span>'+esc(o.name)+'</span><b>'+esc(sign(value))+'</b><span aria-hidden="true" class="bonus-scale"><i class="'+(value<0?'negative':'positive')+'" style="width:'+width+'%"></i></span></div>';
+    const value=Number(o.value),width=unit*Math.abs(value-origin);
+    return '<details class="roll-stat"><summary class="valrow bonus-row"><span>'+esc(o.name)+'</span><b>'+esc(sign(value))+'</b><span aria-hidden="true" class="bonus-scale"><i class="'+(value<0?'negative':'positive')+'" style="width:'+width+'%"></i></span></summary><p>'+rollHint(value)+'</p></details>';
   }).join('');
-  return panel(title,i,k,'<div class="twolist">'+entries+'</div>');
+  return panel(title,i,k,'<div class="twolist" style="--zero:'+((origin-min)*unit)+'%">'+entries+'</div>');
 }
 function conditions(){return panel('Condizioni attive','shield','conditions',(sheet.conditions.length?sheet.conditions.map(c=>'<div class="note">'+esc(c)+'</div>').join(''):'<p class="muted">Nessuna condizione attiva.</p>')+'<button class="miniLink" onclick="openCompendium(\'Condizione\')">Scegli una condizione</button>')}
 function moreStats(){return panel('Progressione','steps','metrics','<div class="valrow">Livello <b>'+esc(sheet.level)+'</b></div><div class="valrow">Punti esperienza <b>'+esc(fmt(sheet.metrics.xp))+'</b></div><div class="valrow">CD delle capacità <b>'+esc(sheet.metrics.dc)+'</b></div><div class="valrow">Percezione passiva <b>'+esc(sheet.metrics.passive)+'</b></div><button class="miniLink" onclick="openProgress()">Aggiorna livello</button>')}
