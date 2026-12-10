@@ -166,7 +166,9 @@
 #hero .heroText{grid-area:1/2;position:relative;inset:auto;align-self:center;max-width:none!important;margin:0;padding:clamp(24px,4vw,60px) clamp(20px,4vw,60px) 72px!important;background:transparent;pointer-events:auto}
 #hero .heroedit{grid-area:1/2;position:relative;inset:auto;align-self:end;justify-self:end;margin:12px}
 @media(max-width:690px){#hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:12px}#hero .portrait img{max-width:100%;max-height:74svh}#hero:before,#hero .heroText,#hero .heroedit{grid-area:2/1}#hero .heroText{padding:18px 48px 18px 18px!important}#hero .heroedit{align-self:start}}
-</style><style>body{background:var(--bg);color:var(--ink)}:root{--surface:color-mix(in srgb,var(--bg) 94%,var(--ink));--wash:color-mix(in srgb,var(--bg) 88%,var(--accent));--muted:color-mix(in srgb,var(--ink) 80%,var(--bg))}.panel,.tab:not(.active){background:var(--surface);color:var(--ink)}.grip{color:var(--ink);background:transparent;border:0;cursor:grab;touch-action:none;font-size:20px;padding:8px}#loreRows article{border-bottom:1px solid var(--line);line-height:1.55}</style><style>.resrow[data-resource]{display:flex;align-items:center}.resrow[data-resource] .resbody{flex:1;min-width:0}.lore-entry{border-bottom:1px solid var(--line);padding:14px 0}.lore-entry summary{cursor:pointer;font-weight:bold}.lore-entry img{max-width:min(100%,290px);max-height:350px;object-fit:contain;margin:6px;border-radius:8px}</style></head><body>
+</style><style>body{background:var(--bg);color:var(--ink)}:root{--surface:color-mix(in srgb,var(--bg) 94%,var(--ink));--wash:color-mix(in srgb,var(--bg) 88%,var(--accent));--muted:color-mix(in srgb,var(--ink) 80%,var(--bg))}.panel,.tab:not(.active){background:var(--surface);color:var(--ink)}.grip{color:var(--ink);background:transparent;border:0;cursor:grab;touch-action:none;font-size:20px;padding:8px}#loreRows article{border-bottom:1px solid var(--line);line-height:1.55}</style><style>.resrow[data-resource]{display:flex;align-items:center}.resrow[data-resource] .resbody{flex:1;min-width:0}.lore-entry{border-bottom:1px solid var(--line);padding:14px 0}.lore-entry summary{cursor:pointer;font-weight:bold}.lore-entry img{max-width:min(100%,290px);max-height:350px;object-fit:contain;margin:6px;border-radius:8px}</style><style>
+.valrow.bonus-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:8px;row-gap:5px;padding-block:7px}.bonus-row b{font-variant-numeric:tabular-nums}.bonus-scale{position:relative;grid-column:1/-1;display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.bonus-scale:after{content:"";position:absolute;left:50%;top:-1px;height:6px;border-left:1px solid var(--ink);opacity:.6}.bonus-scale i{position:absolute;height:100%;border-radius:4px}.bonus-scale .positive{left:50%;background:var(--accent)}.bonus-scale .negative{right:50%;background:#c66c38}
+</style><style>.timing-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.timing-filters [aria-pressed=true]{background:var(--accent);color:white}.move-cost{font-size:.8rem;color:var(--ink)}.track.bloodied i{background:#bc7817}.hp-state{background:#ffe0a6;color:#4d3008;padding:2px 6px;border-radius:4px}</style></head><body>
 <header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button onclick="openCompendium()" class="book"><span data-icon="book"></span>Compendio</button><button onclick="menuToggle()" id="settings" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
 <main class="wrap"><div class="pagetop"><div><div class="eyebrow"><span class="rule"></span> DIARIO DEL PERSONAGGIO</div><h1>Scheda Personaggio</h1></div><div class="tools"><button class="btn" onclick="exportTemplate()">Esporta modello per IA</button><button class="btn" onclick="importSheet()"><span data-icon="upload"></span>Importa</button><button class="btn primary" onclick="exportSheet()"><span data-icon="download"></span>Salva ed esporta</button></div></div>
 <section id="hero"></section><nav id="tabs" aria-label="Sezioni della scheda"></nav><div id="view"></div><footer><span class="footbrand">◈ D&amp;D</span><span id="status">Salvataggio locale nel browser</span><button onclick="openCompendium()">Regole e fonti</button></footer></main><div role="status" id="toast" hidden></div>
@@ -18301,9 +18303,9 @@ function resources(full,group='all'){
   const items=sheet.resources.map((row,index)=>({row,index})).filter(({row})=>group==='all'||(group==='magic'?magicPool(row):!magicPool(row)));
   const visible=full?items:items.slice(0,3);
   const rows=visible.map(({row:r,index:i})=>{
-    const vitality=/^(punti (ferita|vita)|pf|hp)$/i.test(r.name),c=vitality?'':/temp/i.test(r.name)?'temp':'focus';
+    const vitality=r.restRule==='hp'||/^(punti (ferita|vita)|pf|hp|hit points)$/i.test(r.name.trim()),low=vitality&&r.max>0&&2*r.value<=r.max,c=vitality?(low?'bloodied':''):/temp/i.test(r.name)?'temp':'focus';
     const bar=r.max>0?'<div class="track '+c+'"><i style="width:'+Math.min(100,Math.max(0,100*r.value/r.max))+'%"></i></div>':'';
-    return '<div class="resrow" '+(group==='physical'?'data-resource="'+i+'"':'')+'>'+(group==='physical'?'<button type="button" class="grip" aria-label="Riordina '+esc(r.name)+'" title="Trascina o usa le frecce">⠿</button>':'')+'<div class="resicon '+c+'">'+icon(vitality?'heart':c==='temp'?'shield':'spark')+'</div><div class="resbody"><div class="reslabel">'+esc(r.name)+'</div>'+bar+(full&&r.note?'<small class="muted">'+esc(r.note)+'</small>':'')+'</div>'+controls('resources',i,r.value,r.max)+'</div>';
+    return '<div class="resrow" '+(group==='physical'?'data-resource="'+i+'"':'')+'>'+(group==='physical'?'<button type="button" class="grip" aria-label="Riordina '+esc(r.name)+'" title="Trascina o usa le frecce">⠿</button>':'')+'<div class="resicon '+c+'">'+icon(vitality?'heart':c==='temp'?'shield':'spark')+'</div><div class="resbody"><div class="reslabel">'+esc(r.name)+(low?' <small class="hp-state">'+(r.value<=0?'A 0 PF':'Sanguinante')+'</small>':'')+'</div>'+bar+(full&&r.note?'<small class="muted">'+esc(r.note)+'</small>':'')+'</div>'+controls('resources',i,r.value,r.max)+'</div>';
   }).join('');
   const more=active===0&&items.length>3?'<button class="miniLink" onclick="allResources=!allResources;draw()">'+(allResources?'Mostra meno':'Tutte le risorse ('+items.length+')')+'</button>':'';
   return panel(group==='magic'?'Slot e risorse magiche':'Risorse vitali',group==='magic'?'spark':'heart','resources',(rows||(group==='magic'?'<button class="miniLink" onclick="openCompendium(\'slot\')">Configura gli slot</button>':empty('resources')))+more+(group!=='magic'?restButtons():''));
@@ -18335,16 +18337,40 @@ function timingInfo(a,attack=false){
  if(!trigger&&!a.actionTrigger&&['reaction','shared','rider'].includes(k))trigger='Verifica la condizione di attivazione nel testo della capacità.';
  return {k,label:label||timingLabels[k][0],when:a.turnWindow||(label.includes('8 ore')?'Secondo la modalità scelta':timingLabels[k][1]),trigger:a.actionTrigger||trigger};
 }
-function actionBadges(a,attack=false){const t=timingInfo(a,attack);return '<span class="action-tags"><span class="ak ak-'+t.k+'">'+esc(t.label)+'</span><span class="aw">'+esc(t.when)+'</span></span>'+(t.trigger?'<small class="action-trigger">'+esc(t.trigger)+'</small>':'')}
+const actionFilters={all:'Tutte',action:'Azione',bonus:'Azione bonus',reaction:'Reazione',passive:'Passiva',rider:'Su condizione',other:'Altri tempi'};
+const tabFilters={1:'all',2:'all'};
+function matchesTiming(a,attack=false){
+ const kind=timingInfo(a,attack).k;
+ const group=({attack:'action',shared:'reaction',long:'other',unknown:'other'})[kind]||kind;
+ return tabFilters[active]==='all'||tabFilters[active]===group;
+}
+function filterBar(){
+ const magical=active===2;
+ const found=sheet.attacks.some(a=>(a.category==='magical')===magical&&matchesTiming(a,true))||sheet.abilities.some(a=>(abilityCategory(a)!=='nonmagical')===magical&&matchesTiming(a));
+ return '<div class="timing-filters" role="group" aria-label="Filtra per tempo di utilizzo">'+Object.entries(actionFilters).map(([k,v])=>'<button class="btn" aria-pressed="'+(tabFilters[active]===k)+'" data-filter="'+k+'" onclick="selectTiming(this.dataset.filter)">'+v+'</button>').join('')+'</div>'+(!found&&tabFilters[active]!=='all'?'<p role="status">Nessuna voce per questo filtro.</p>':'');
+}
+function selectTiming(k){tabFilters[active]=k;draw();document.querySelector('[data-filter="'+k+'"]')?.focus()}
+function actionBadges(a,attack=false){
+ const t=timingInfo(a,attack), cost=String(a.cost??'').trim();
+ const showCost=cost&&![t.label,a.type].some(v=>String(v||'').toLowerCase()===cost.toLowerCase());
+ return '<span class="action-tags"><span class="ak ak-'+t.k+'">'+esc(t.label)+'</span>'+(showCost?'<b class="move-cost">'+esc(cost)+'</b>':'')+'<span class="aw">'+esc(t.when)+'</span></span>'+(t.trigger?'<small class="action-trigger">'+esc(t.trigger)+'</small>':'');
+}
 function turnGuide(){return '<details class="turn-guide"><summary>Azioni, bonus e reazioni durante il round</summary><p><b>Nel tuo turno</b> hai un’azione e puoi usare una sola azione bonus se una capacità te lo permette. Con l’azione Attacco effettui uno o più attacchi secondo i tuoi privilegi.</p><p><b>Reazione</b> • Puoi usarla anche nel tuo turno. Dopo averla spesa, la recuperi all’inizio del tuo prossimo turno.</p><p><b>Attacco di opportunità</b> • Spendi la reazione per un attacco in mischia con un’arma o un colpo senz’armi appena prima che una creatura visibile esca dalla tua portata usando il proprio movimento, azione, bonus o reazione. Disimpegno, teletrasporto e spostamento imposto senza usare tali risorse normalmente lo evitano.</p><p><b>Preparare</b> • Nel tuo turno spendi l’azione e dichiari un innesco percepibile. Prima del tuo prossimo turno puoi reagire subito dopo l’innesco. Per preparare una magia con tempo di lancio di un’azione, la lanci ora pagando il costo e mantieni la concentrazione fino al rilascio.</p></details>'}
 
 function attacks(magical=false){
-  const list=sheet.attacks.filter(a=>(a.category==='magical')===magical);
-  if(magical&&!list.length)return '';
+  const list=sheet.attacks.filter(a=>(a.category==='magical')===magical&&matchesTiming(a,true));
+  if((magical||tabFilters[active]!=='all')&&!list.length)return '';
   const table=list.length?'<table class="rows"><thead><tr><th>Attacco</th><th>Tiro / CD</th><th>Danni</th><th>Portata</th></tr></thead><tbody>'+list.map(a=>'<tr>'+[a.name,a.hit,a.damage,a.range].map((v,i)=>'<td>'+esc(v)+(i===0?actionBadges(a,true):'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>':empty('attacks');
   return panel(magical?'Attacchi magici':'Attacchi fisici',magical?'spark':'swords','attacks',table);
 }
-function vals(title,k,i){return panel(title,i,k,'<div class="twolist">'+sheet[k].map(o=>'<div class="valrow"><span>'+esc(o.name)+'</span><b>'+esc(sign(o.value))+'</b></div>').join('')+'</div>')}
+function vals(title,k,i){
+  const rows=sheet[k], limit=Math.max(10,...rows.map(o=>Math.abs(Number(o.value))));
+  const entries=rows.map(o=>{
+    const value=Number(o.value),width=50*Math.abs(value)/limit;
+    return '<div class="valrow bonus-row"><span>'+esc(o.name)+'</span><b>'+esc(sign(value))+'</b><span aria-hidden="true" class="bonus-scale"><i class="'+(value<0?'negative':'positive')+'" style="width:'+width+'%"></i></span></div>';
+  }).join('');
+  return panel(title,i,k,'<div class="twolist">'+entries+'</div>');
+}
 function conditions(){return panel('Condizioni attive','shield','conditions',(sheet.conditions.length?sheet.conditions.map(c=>'<div class="note">'+esc(c)+'</div>').join(''):'<p class="muted">Nessuna condizione attiva.</p>')+'<button class="miniLink" onclick="openCompendium(\'Condizione\')">Scegli una condizione</button>')}
 function moreStats(){return panel('Progressione','steps','metrics','<div class="valrow">Livello <b>'+esc(sheet.level)+'</b></div><div class="valrow">Punti esperienza <b>'+esc(fmt(sheet.metrics.xp))+'</b></div><div class="valrow">CD delle capacità <b>'+esc(sheet.metrics.dc)+'</b></div><div class="valrow">Percezione passiva <b>'+esc(sheet.metrics.passive)+'</b></div><button class="miniLink" onclick="openProgress()">Aggiorna livello</button>')}
 function prepareSpell(index,checked){
@@ -18354,10 +18380,11 @@ function prepareSpell(index,checked){
 function abilityGroup(category,title,ico){
   const rows=sheet.abilities.map((a,i)=>{
     const group=abilityCategory(a);
-    if(group!==category)return '';
+    if(group!==category||!matchesTiming(a))return '';
     const prep=group==='spell'?'<label class="prep"><input type="checkbox" onchange="prepareSpell('+i+',this.checked)" '+(a.prepared?'checked':'')+'> Preparato</label>':'';
-    return '<details class="detail"><summary>'+esc(a.name)+' <small>'+esc([a.type,a.cost].filter(Boolean).join(' · '))+'</small>'+actionBadges(a)+'</summary>'+prep+'<p>'+esc(a.description)+'</p></details>';
+    return '<details class="detail"><summary>'+esc(a.name)+actionBadges(a)+'</summary>'+prep+'<p>'+esc(a.description)+'</p></details>';
   }).join('');
+  if(!rows&&tabFilters[active]!=='all')return '';
   const catalog=category==='spell'||category==='cantrip';
   const fallback=catalog?'<button class="miniLink" onclick="openCompendium(\''+(category==='cantrip'?'Trucchetto':'Incantesimo')+'\')">Scegli '+(category==='cantrip'?'un trucchetto':'un incantesimo')+'</button>':empty('abilities');
   return panel(title,ico,'abilities',rows||fallback);
@@ -18443,8 +18470,8 @@ function draw(){const s=sheet;document.documentElement.style.setProperty('--acce
 document.querySelector('#tabs').innerHTML=tabs.map(([t,i],n)=>'<button class="tab '+(active===n?'active':'')+'" '+(active===n?'aria-current="page"':'')+' onclick="go('+n+')">'+icon(i)+t+'</button>').join('');
 const views=[
   ()=>'<div class="overview-grid">'+metrics()+stats()+vals('Abilità','skills','die')+resources(allResources,'physical')+moreStats()+notes()+'</div>',
-  ()=>turnGuide()+cols(attacks()+abilityGroup('nonmagical','Tecniche e capacità','swords'),conditions()+vals('Tiri salvezza','saves','shield')),
-  ()=>turnGuide()+'<div class="sectionaction">'+picker('Cerca incantesimo','Incantesimo')+picker('Cerca trucchetto','Trucchetto')+'</div>'+cols(abilityGroup('spell','Incantesimi','book')+abilityGroup('cantrip','Trucchetti','spark')+abilityGroup('magical','Altre capacità magiche','spark'),magicStats()+resources(true,'magic')+attacks(true)),
+  ()=>filterBar()+turnGuide()+cols(attacks()+abilityGroup('nonmagical','Tecniche e capacità','swords'),conditions()+vals('Tiri salvezza','saves','shield')),
+  ()=>filterBar()+turnGuide()+'<div class="sectionaction">'+picker('Cerca incantesimo','Incantesimo')+picker('Cerca trucchetto','Trucchetto')+'</div>'+cols(abilityGroup('spell','Incantesimi','book')+abilityGroup('cantrip','Trucchetti','spark')+abilityGroup('magical','Altre capacità magiche','spark'),magicStats()+resources(true,'magic')+attacks(true)),
   ()=>inventoryView(),()=>journalView(),loreView
 ];
 const root=document.documentElement.style;root.setProperty('--bg',s.backgroundColor||'#f6f4ea');root.setProperty('--ink',s.textColor||'#252c26');document.getElementById('view').innerHTML=views[active]();arrangeOverview();}
