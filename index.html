@@ -168,9 +168,67 @@
 @media(max-width:690px){#hero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:12px}#hero .portrait img{max-width:100%;max-height:74svh}#hero:before,#hero .heroText,#hero .heroedit{grid-area:2/1}#hero .heroText{padding:18px 48px 18px 18px!important}#hero .heroedit{align-self:start}}
 </style><style>body{background:var(--bg);color:var(--ink)}:root{--surface:color-mix(in srgb,var(--bg) 94%,var(--ink));--wash:color-mix(in srgb,var(--bg) 88%,var(--accent));--muted:color-mix(in srgb,var(--ink) 80%,var(--bg))}.panel,.tab:not(.active){background:var(--surface);color:var(--ink)}.grip{color:var(--ink);background:transparent;border:0;cursor:grab;touch-action:none;font-size:20px;padding:8px}#loreRows article{border-bottom:1px solid var(--line);line-height:1.55}</style><style>.resrow[data-resource]{display:flex;align-items:center}.resrow[data-resource] .resbody{flex:1;min-width:0}.lore-entry{border-bottom:1px solid var(--line);padding:14px 0}.lore-entry summary{cursor:pointer;font-weight:bold}.lore-entry img{max-width:min(100%,290px);max-height:350px;object-fit:contain;margin:6px;border-radius:8px}</style><style>
 .valrow.bonus-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:8px;row-gap:5px;padding-block:7px}.bonus-row b{font-variant-numeric:tabular-nums}.bonus-scale{position:relative;grid-column:1/-1;display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.bonus-scale:after{content:"";position:absolute;left:var(--zero);top:-1px;height:6px;border-left:1px solid var(--ink);opacity:.6}.bonus-scale i{position:absolute;height:100%;border-radius:4px}.bonus-scale .positive{left:var(--zero);background:var(--accent)}.bonus-scale .negative{right:calc(100% - var(--zero));background:#c66c38}
-</style><style>.timing-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.timing-filters [aria-pressed=true]{background:var(--accent);color:white}.move-cost{font-size:.8rem;color:var(--ink)}.track.bloodied i{background:#bc7817}.hp-state{background:#ffe0a6;color:#4d3008;padding:2px 6px;border-radius:4px}</style><style>.roll-stat summary,.roll-attack summary{cursor:pointer}.roll-stat summary>span:first-child:before{content:"▸ ";color:var(--muted)}.roll-stat[open] summary>span:first-child:before{content:"▾ "}.roll-stat p,.roll-attack p{padding:8px;margin:0;background:var(--wash);border-radius:6px;line-height:1.45}</style></head><body>
-<header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button class="book" data-dice="1,20,0" aria-label="Dadi" title="Dadi"><span data-icon="die"></span>Dadi</button><button onclick="openCompendium()" class="book"><span data-icon="book"></span>Compendio</button><button onclick="menuToggle()" id="settings" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
-<main class="wrap"><div class="pagetop"><div><div class="eyebrow"><span class="rule"></span> DIARIO DEL PERSONAGGIO</div><h1>Scheda Personaggio</h1></div><div class="tools"><button class="btn" onclick="exportTemplate()">Esporta modello per IA</button><button class="btn" onclick="importSheet()"><span data-icon="upload"></span>Importa</button><button class="btn primary" onclick="exportSheet()"><span data-icon="download"></span>Salva ed esporta</button></div></div>
+</style><style>.timing-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.timing-filters [aria-pressed=true]{background:var(--accent);color:white}.move-cost{font-size:.8rem;color:var(--ink)}.track.bloodied i{background:#bc7817}.hp-state{background:#ffe0a6;color:#4d3008;padding:2px 6px;border-radius:4px}</style><style>.roll-stat summary,.roll-attack summary{cursor:pointer}.roll-stat summary>span:first-child:before{content:"▸ ";color:var(--muted)}.roll-stat[open] summary>span:first-child:before{content:"▾ "}.roll-stat p,.roll-attack p{padding:8px;margin:0;background:var(--wash);border-radius:6px;line-height:1.45}</style><style>/* Navigazione e contenuti sui display stretti */
+.mast{position:relative;z-index:25}
+.mastin #menu{top:100%;width:min(310px,100%);max-width:100%;max-height:calc(100dvh - 72px);overflow:auto;box-sizing:border-box}
+.mastin #menu button{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+@media(max-width:850px){
+ .mast .mastin{width:94%;min-width:0;height:56px;gap:4px}
+ .mastin .divider,.mastin .logotype,.mastin .navText{display:none}
+ .mastin .brand{gap:7px;letter-spacing:-1px;font-size:25px;white-space:nowrap;flex-shrink:0}
+ .mastin .brand svg.ico{width:32px;height:32px}
+ .mastin .mastaction{margin-left:auto;display:flex;flex:none;gap:2px}
+ .mastin .mastaction button.book,.mastin .mastaction #settings{display:grid;place-items:center;box-sizing:border-box;gap:0;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px}
+ .mastin .mastaction button:hover,.mastin #settings[aria-expanded=true]{background:#ffffff20}
+ .mastin .mastaction [data-icon]{display:grid;place-items:center}
+ .mastin .mastaction svg.ico{width:23px;height:23px;stroke:currentColor}
+ .pagetop,.tools{flex-wrap:wrap;min-width:0;max-width:100%}
+}
+@media(max-width:690px){
+ main.wrap{box-sizing:border-box;width:94%;max-width:100%;min-width:0}
+ main.wrap :is(.pagetop,#hero,#desk,#tabs,#view,footer,.panel,.pad,.load-layout,.load-items,.cols,.overview-grid,.timing-filters,.sectionaction){box-sizing:border-box;min-width:0;max-width:100%}
+ #view .cols,#view .overview-grid{grid-template-columns:minmax(0,1fr)}
+ #view :is(.cols,.overview-grid,.load-layout,.panelhead,.resrow,.valrow,.load-line,.timing-filters,.sectionaction,.metrics,.stats)>*{min-width:0}
+ #view,#hero .heroText,.pagetop,footer{overflow-wrap:anywhere}
+ #view :is(input,textarea,select,img),.tools .btn{max-width:100%;box-sizing:border-box}
+ #view .lore-entry img{max-width:min(calc(100% - 12px),290px)}
+ #view :is(.timing-filters,.sectionaction,.load-line,.panelhead){flex-wrap:wrap}
+ #view .load-line details[open]{flex:1 0 100%}
+ #view .resrow{gap:7px;flex-wrap:wrap}
+ #view .resbody{flex:1 1 98px}
+ #view .counter{flex-shrink:0;max-width:100%}
+ #view .reslabel,#view .resbody small{overflow-wrap:anywhere}
+ #view .metrics{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+ #view .stats{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #view .metric:nth-child(even){border-right:0}
+ #view .rows,#view .rows tbody{display:block;width:100%}
+ #view .rows thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #view .rows tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+ #view .rows tr:last-child{border:0}
+ #view .rows td{display:grid;grid-template-columns:78px minmax(0,1fr);padding:4px 0;border:0;overflow-wrap:anywhere}
+ #view .rows td:first-child{display:block;font-size:16px}
+ #view .rows td:not(:first-child)::before{font-size:12px;color:var(--muted);font-weight:600}
+ #view .rows td:nth-child(2)::before{content:"Tiro / CD"}
+ #view .rows td:nth-child(3)::before{content:"Danni"}
+ #view .rows td:nth-child(4)::before{content:"Portata"}
+ #desk .deskTools{min-width:0;flex-wrap:wrap}
+ #desk .deskTools button{min-width:0;white-space:normal}
+ #pins,#tabs{overscroll-behavior-x:contain;max-width:100%}
+ .pagetop h1{font-size:clamp(28px,8vw,42px)}
+ .pagetop .tools,.playing .pagetop .tools{justify-content:flex-start}
+ .pagetop .tools .btn{min-height:40px}
+}
+@media(max-width:420px){
+ #view .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #view .resrow .resicon{display:none}
+ #view .resrow .grip{padding:4px}
+ #view .resrow .resbody{flex-basis:76px}
+ #view .panelhead h2{flex:1 1 130px}
+}
+@media(max-width:300px){.mastin .brand{font-size:0;gap:0}}
+</style></head><body>
+<header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button class="book" data-dice="1,20,0" aria-label="Dadi" title="Dadi"><span data-icon="die"></span><span class="navText">Dadi</span></button><button onclick="openCompendium()" class="book" aria-label="Compendio" title="Compendio"><span data-icon="book"></span><span class="navText">Compendio</span></button><button onclick="menuToggle()" id="settings" aria-controls="menu" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();exportTemplate()">Scarica template da far compilare alla IA</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
+<main class="wrap"><div class="pagetop"><div><div class="eyebrow"><span class="rule"></span> DIARIO DEL PERSONAGGIO</div><h1>Scheda Personaggio</h1></div><div class="tools"><button class="btn" onclick="exportTemplate()" title="Scarica template da far compilare alla IA">Scarica template IA</button><button class="btn" onclick="importSheet()"><span data-icon="upload"></span>Importa</button><button class="btn primary" onclick="exportSheet()"><span data-icon="download"></span>Salva ed esporta</button></div></div>
 <section id="hero"></section><style>
 #desk{position:sticky;top:0;z-index:20;margin-top:12px;display:flex;align-items:center;gap:6px;padding:7px;background:var(--deep);color:#fffaf0;border-radius:12px;box-shadow:0 3px 12px #0002}
 #desk button{color:inherit;border-radius:7px;background:#ffffff16;padding:7px 10px;min-height:40px;font-weight:600;white-space:nowrap}
@@ -183,7 +241,7 @@
 #desk .gold{color:#ffdc91}
 #desk .deskTools{display:flex;gap:4px}
 #desk .deskTools button{font-size:14px}
-.playing .heroedit,.playing #view :is(.grip,.edit,[onclick^="openEditor"],[onclick^="openProgress"]),.playing .tools button:not([onclick="exportSheet()"]){display:none!important}
+.playing .heroedit,.playing #view :is(.grip,.edit,[onclick^="openEditor"],[onclick^="openProgress"]),.playing .tools button[onclick="importSheet()"]{display:none!important}
 .playing .tools{display:flex;justify-content:flex-end}
 #view .counter button.amount{width:auto;min-width:42px;padding:0 3px;border:0;background:transparent;color:inherit;border-radius:0;border-bottom:1px dotted currentColor}
 #view .counter button.amount:hover{background:var(--wash)}
