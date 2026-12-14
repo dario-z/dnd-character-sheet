@@ -169,9 +169,49 @@
 </style><style>body{background:var(--bg);color:var(--ink)}:root{--surface:color-mix(in srgb,var(--bg) 94%,var(--ink));--wash:color-mix(in srgb,var(--bg) 88%,var(--accent));--muted:color-mix(in srgb,var(--ink) 80%,var(--bg))}.panel,.tab:not(.active){background:var(--surface);color:var(--ink)}.grip{color:var(--ink);background:transparent;border:0;cursor:grab;touch-action:none;font-size:20px;padding:8px}#loreRows article{border-bottom:1px solid var(--line);line-height:1.55}</style><style>.resrow[data-resource]{display:flex;align-items:center}.resrow[data-resource] .resbody{flex:1;min-width:0}.lore-entry{border-bottom:1px solid var(--line);padding:14px 0}.lore-entry summary{cursor:pointer;font-weight:bold}.lore-entry img{max-width:min(100%,290px);max-height:350px;object-fit:contain;margin:6px;border-radius:8px}</style><style>
 .valrow.bonus-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;column-gap:8px;row-gap:5px;padding-block:7px}.bonus-row b{font-variant-numeric:tabular-nums}.bonus-scale{position:relative;grid-column:1/-1;display:block;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.bonus-scale:after{content:"";position:absolute;left:var(--zero);top:-1px;height:6px;border-left:1px solid var(--ink);opacity:.6}.bonus-scale i{position:absolute;height:100%;border-radius:4px}.bonus-scale .positive{left:var(--zero);background:var(--accent)}.bonus-scale .negative{right:calc(100% - var(--zero));background:#c66c38}
 </style><style>.timing-filters{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.timing-filters [aria-pressed=true]{background:var(--accent);color:white}.move-cost{font-size:.8rem;color:var(--ink)}.track.bloodied i{background:#bc7817}.hp-state{background:#ffe0a6;color:#4d3008;padding:2px 6px;border-radius:4px}</style><style>.roll-stat summary,.roll-attack summary{cursor:pointer}.roll-stat summary>span:first-child:before{content:"▸ ";color:var(--muted)}.roll-stat[open] summary>span:first-child:before{content:"▾ "}.roll-stat p,.roll-attack p{padding:8px;margin:0;background:var(--wash);border-radius:6px;line-height:1.45}</style></head><body>
-<header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button onclick="openCompendium()" class="book"><span data-icon="book"></span>Compendio</button><button onclick="menuToggle()" id="settings" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
+<header class="mast"><div class="wrap mastin"><a class="brand" href="#" aria-label="D&amp;D, panoramica"><span data-icon="die"></span>D&amp;D</a><i class="divider"></i><span class="logotype">Scheda Personaggio</span><div class="mastaction"><button class="book" data-dice="1,20,0" aria-label="Dadi" title="Dadi"><span data-icon="die"></span>Dadi</button><button onclick="openCompendium()" class="book"><span data-icon="book"></span>Compendio</button><button onclick="menuToggle()" id="settings" title="Tema e gestione scheda" aria-label="Tema e gestione scheda" aria-expanded="false"><span data-icon="settings"></span></button></div><div hidden id="menu"><button onclick="actionMenu('theme')">Personalizza tema</button><button onclick="actionMenu('import')">Importa personaggio</button><button onclick="actionMenu('export')">Salva ed esporta</button><button onclick="actionMenu('new')">Nuovo personaggio</button><button onclick="menuToggle();openOffline()">Scarica il sito offline</button></div></div></header>
 <main class="wrap"><div class="pagetop"><div><div class="eyebrow"><span class="rule"></span> DIARIO DEL PERSONAGGIO</div><h1>Scheda Personaggio</h1></div><div class="tools"><button class="btn" onclick="exportTemplate()">Esporta modello per IA</button><button class="btn" onclick="importSheet()"><span data-icon="upload"></span>Importa</button><button class="btn primary" onclick="exportSheet()"><span data-icon="download"></span>Salva ed esporta</button></div></div>
-<section id="hero"></section><nav id="tabs" aria-label="Sezioni della scheda"></nav><div id="view"></div><footer><span class="footbrand">◈ D&amp;D</span><span id="status">Salvataggio locale nel browser</span><button onclick="openCompendium()">Regole e fonti</button></footer></main><div role="status" id="toast" hidden></div>
+<section id="hero"></section><style>
+#desk{position:sticky;top:0;z-index:20;margin-top:12px;display:flex;align-items:center;gap:6px;padding:7px;background:var(--deep);color:#fffaf0;border-radius:12px;box-shadow:0 3px 12px #0002}
+#desk button{color:inherit;border-radius:7px;background:#ffffff16;padding:7px 10px;min-height:40px;font-weight:600;white-space:nowrap}
+#desk button:hover,#desk button:focus-visible{background:#ffffff30}
+#pins{display:flex;gap:5px;flex:1;overflow:auto;min-width:0;scrollbar-width:thin}
+#pins button{display:flex;align-items:center;gap:8px}
+#pins small{max-width:145px;overflow:hidden;text-overflow:ellipsis}
+#pins b{font: bold 18px Georgia}
+#pins .hurt{background:#9e3f36}
+#desk .gold{color:#ffdc91}
+#desk .deskTools{display:flex;gap:4px}
+#desk .deskTools button{font-size:14px}
+.playing .heroedit,.playing #view :is(.grip,.edit,[onclick^="openEditor"],[onclick^="openProgress"]),.playing .tools button:not([onclick="exportSheet()"]){display:none!important}
+.playing .tools{display:flex;justify-content:flex-end}
+#view .counter button.amount{width:auto;min-width:42px;padding:0 3px;border:0;background:transparent;color:inherit;border-radius:0;border-bottom:1px dotted currentColor}
+#view .counter button.amount:hover{background:var(--wash)}
+button.starPin,button.lex{color:var(--ink);font:inherit;text-decoration:underline dotted;text-underline-offset:3px;padding:0;background:none;border:0}
+button.starPin{display:block;font:600 13px/1.3 system-ui;text-decoration:none;padding:7px 9px;border-radius:8px;background:var(--wash);margin:7px 0}
+.starPin[aria-pressed=true]{box-shadow:inset 3px 0 #b58b3b}
+dialog.deskPop{margin:auto;padding:20px;width:min(94vw,480px);max-height:88dvh;overflow:auto;border-radius:16px;background:var(--bg);color:var(--ink);border:1px solid var(--muted);overflow-wrap:anywhere}
+.deskPop::backdrop{background:#081816aa}
+.deskPop h2{font: bold 26px Georgia;margin:0;flex:1}
+.deskPop .drow{display:flex;gap:6px;align-items:center;margin:8px 0}
+.deskPop .drow label{flex:1}
+.deskPop button:not(.lex){padding:8px 11px;background:var(--wash);color:inherit;min-height:40px;border-radius:8px;font-weight:600}
+.deskPop button:disabled{opacity:.35}
+.deskPop button.strong{background:var(--deep);color:white;width:100%;margin-top:8px}
+.deskPop details{border-bottom:1px solid var(--muted);padding:10px 0}
+.deskPop summary{cursor:pointer;font-weight:600}
+.deskPop p{white-space:pre-line}
+.deskPop input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:var(--accent)}
+.deskPop #delta{width:100%;font-size:24px;padding:8px;text-align:center;background:var(--surface);color:inherit;border:1px solid var(--muted);border-radius:8px}
+.deskPop .drow.spread button{flex:1}
+.deskPop .spread button[aria-pressed=true]{background:var(--deep);color:white}
+.deskPop .preview{padding:10px;background:var(--wash);border-radius:8px;text-align:center;font-weight:600}
+html{scroll-padding-top:80px}
+@media(max-width:760px){#desk{flex-wrap:wrap;gap:4px;padding:5px}#pins:not(:empty){flex-basis:100%}#desk .deskTools{width:100%}#desk .deskTools button{flex:1;padding:5px 3px;font-size:13px;min-height:34px}#pins button{padding:4px 8px;min-height:38px}#pins small{max-width:96px}html{scroll-padding-top:108px}}
+</style>
+<div id="desk"><div id="pins"></div><div class="deskTools">
+<button onclick="deskFav()" class="gold">★ Preferiti</button><button onclick="deskConfig()">Personalizza</button><button id="modeBtn" onclick="deskMode()"></button></div></div>
+<nav id="tabs" aria-label="Sezioni della scheda"></nav><div id="view"></div><footer><span class="footbrand">◈ D&amp;D</span><span id="status">Salvataggio locale nel browser</span><button onclick="openCompendium()">Regole e fonti</button></footer></main><div role="status" id="toast" hidden></div>
 <script>const skillNames = [
   "Acrobazia", "Addestrare animali", "Arcano", "Atletica", "Furtività", "Indagare",
   "Inganno", "Intimidire", "Intrattenere", "Intuizione", "Medicina", "Natura",
@@ -16835,7 +16875,7 @@ const Carry = (() => {
     const label = item.name || 'Oggetto';
     const detail = (value === null ? 'Peso da indicare' : kilograms(value)+' cad.')+' · '+locations[location];
     return '<article class="load-item"><div class="load-line"><details id="carry-detail-'+index+'"><summary><strong>'+esc(label)+'</strong><small>'+
-      esc(detail)+'</small></summary><div class="load-body">'+(item.note ? '<p>'+esc(item.note)+'</p>' : '')+
+      esc(detail)+'</small></summary><div class="load-body">'+(item.note ? '<p>'+lex(item.note)+'</p>' : '')+star('inventory',index)+
       '<div class="load-fields"><label>Peso unitario (kg)<input aria-label="Peso unitario di '+esc(label)+'" type="number" inputmode="decimal" min="0" step="any" placeholder="Sconosciuto" value="'+
       (value === null?'':esc(value))+'" onchange="Carry.updateRow(this,\'inventory\','+index+',\'weightKg\')"></label>'+
       '<label>Posizione<select aria-label="Posizione di '+esc(label)+'" onchange="Carry.updateRow(this,\'inventory\','+index+',\'carryState\')">'+
@@ -17017,7 +17057,7 @@ function normalizeLoadout(value) { return Carry.settings(value); }
 })();
 </script><script>function journalView(){
   const entries=sheet.journalEntries||[];
-  const days=entries.map((entry,index)=>'<details class="day-entry"><summary><time>'+esc(entry.date||'Senza data')+'</time><span>'+esc(entry.title||'Pagina di viaggio')+'</span></summary><p>'+esc(entry.text)+'</p><button class="btn" onclick="editDay('+index+')">'+icon('edit')+' Modifica pagina</button></details>').join('');
+  const days=entries.map((entry,index)=>'<details class="day-entry"><summary><time>'+esc(entry.date||'Senza data')+'</time><span>'+esc(entry.title||'Pagina di viaggio')+'</span></summary><p>'+esc(entry.text)+'</p>'+star('journalEntries',index)+'<button class="btn" onclick="editDay('+index+')">'+icon('edit')+' Modifica pagina</button></details>').join('');
   return '<section class="panel journal-panel"><div class="panelhead"><span class="emblem">'+icon('quill')+'</span><h2>Appunti di avventura</h2></div><div class="pad journal-pad"><textarea id="journal-text" aria-label="Appunti liberi di avventura" placeholder="Scrivi qui i tuoi appunti sulla storia…" oninput="writeJournal(this)">'+esc(sheet.journalText||'')+'</textarea><div class="journal-meta" id="journal-state" role="status"></div></div></section><section class="panel journal-panel"><div class="panelhead"><span class="emblem">'+icon('book')+'</span><h2>Diario del viaggiatore</h2><button class="btn primary new-day" onclick="editDay()">+ Nuova giornata</button></div><div class="pad">'+(days||'<p class="muted">Le giornate che annoti compariranno qui in pagine richiudibili.</p>')+'</div></section>';
 }
 function writeJournal(input){
@@ -17042,7 +17082,7 @@ function editDay(index){
   };
   form.onsubmit=e=>{
     e.preventDefault();
-    const entry={date:fields.day.value.trim(),title:fields.title.value.trim(),text:fields.story.value};
+    const entry={favorite:existing?.favorite===true,date:fields.day.value.trim(),title:fields.title.value.trim(),text:fields.story.value};
     sheet.journalEntries??=[];
     if(existing)sheet.journalEntries[index]=entry;else sheet.journalEntries.unshift(entry);
     const saved=saveSheet();dialog.close();draw();if(saved)toast('Giornata salvata');
@@ -17153,6 +17193,7 @@ function editDay(index){
     out.theme = input.theme;
     out.backgroundColor=colorRx.test(input.backgroundColor)?input.backgroundColor:'#f6f4ea';
     out.textColor=colorRx.test(input.textColor)?input.textColor:'#252c26';
+    out.desk=deskPrefs(input.desk);
     out.overviewOrder=Array.isArray(input.overviewOrder)?[...new Set(input.overviewOrder.filter(n=>Number.isInteger(n)&&n>=0&&n<6))]:[];
     const pic = input.portrait;
     if (typeof pic !== 'string' || (pic && !bundledPortrait(pic) && (pic.length > 6000000 || !imageRx.test(pic)))) throw Error('Ritratto non valido.');
@@ -17163,7 +17204,7 @@ function editDay(index){
       if(!Array.isArray(rows) || rows.length > 10000) throw Error('Elenco non valido: '+key);
       return rows.map(row=>{
         if(!row || typeof row !== 'object' || Array.isArray(row)) throw Error('Voce non valida: '+key);
-        const result = {};
+        const result = key==='journalEntries'&&row.favorite===true?{favorite:true}:{};
         for(const [name,kind] of Object.entries(fields)) {
           const value = row[name];
           result[name] = kind === 'number' ? num(value,name) : str(value ?? '',name,1000000);
@@ -18286,18 +18327,156 @@ const sign=n=>Number(n)>0?'+'+n:String(n);
 const fmt=n=>typeof n==='number'?n.toLocaleString('it-IT'):n;
 const tabs=[['Panoramica','grid'],['Combattimento','swords'],['Magie e Trucchetti','spark'],['Inventario','bag'],['Diario','book'],['Lore','book']];
 let active=0,allResources=true,lastToast;
+function deskPrefs(input={}){
+ const ids=v=>Array.isArray(v)?[...new Set(v.filter(x=>Number.isInteger(x)&&x>=0&&x<6))]:[];
+ const order=[...new Set([...ids(input?.order),0,1,2,3,4,5])],hidden=ids(input?.hidden);
+ if(hidden.length===6)hidden.splice(hidden.indexOf(0),1);
+ return {order,hidden,play:input?.play!==false,ca:input?.ca!==false,speed:input?.speed===true,
+ lore:Array.isArray(input?.lore)?input.lore.filter(x=>Number.isInteger(x)&&x>=0&&x<10000):[]};
+}
+function hpRow(r){return r.restRule==='hp'||/^(punti (ferita|vita)|pf|hp|hit points)$/i.test(r.name.trim())}
+function tmpRow(r){return r.restRule==='temp'||/^(pf temp(oranei)?|punti (ferita|vita) temporanei|temporary hit points|temp hp)$/i.test(r.name.trim())}
+function deskInit(s){
+ s.desk=deskPrefs(s.desk);
+ const spare=s.resources.find(r=>!hpRow(r)&&!tmpRow(r)&&!/^ts morte/i.test(r.name));
+ for(const r of s.resources)if(typeof r.pinned!=='boolean')r.pinned=hpRow(r)||r===spare;
+}
+function deskMode(){
+ sheet.desk.play=!sheet.desk.play;saveSheet();deskBar();
+ toast(sheet.desk.play?'Modalità Gioca':'Modalità Modifica');
+}
+function deskBar(){
+ const d=sheet.desk,bar=document.getElementById('pins'),left=bar.scrollLeft;
+ document.body.classList.toggle('playing',d.play);
+ const btn=document.getElementById('modeBtn');
+ btn.textContent=d.play?'✎ Modifica':'▶ Gioca';
+ btn.title=d.play?'Modalità Gioca attiva. Passa a Modifica':'Modalità Modifica attiva. Passa a Gioca';
+ bar.innerHTML=sheet.resources.map((r,i)=>r.pinned?'<button class="'+(hpRow(r)&&r.max>0&&r.value*2<=r.max?'hurt':'')+'" onclick="deskAmount('+i+')" title="'+esc(r.name)+'"><small>'+esc(r.name)+'</small><b>'+esc(fmt(r.value))+(r.max>0?'/'+esc(fmt(r.max)):'')+'</b></button>':'').join('')+
+ (d.ca?'<span style="align-self:center;white-space:nowrap;padding:0 8px">CA <b>'+esc(sheet.metrics.ca)+'</b></span>':'')+
+ (d.speed?'<span style="align-self:center;white-space:nowrap;padding:0 8px">'+esc(fmt(sheet.metrics.speed))+' m</span>':'');
+ bar.scrollLeft=left;
+}
+function deskPop(title,html){
+ const box=document.createElement('dialog');box.className='deskPop';box.setAttribute('aria-label',title);
+ box.innerHTML='<div class="drow"><h2>'+esc(title)+'</h2><button aria-label="Chiudi">×</button></div>'+html;
+ document.body.append(box);box.querySelector('button').onclick=()=>box.close();
+ box.onclose=()=>box.remove();box.showModal();return box;
+}
+function deskConfig(){
+ const d=deskPrefs(sheet.desk),pins=sheet.resources.map(r=>r.pinned);
+ const check=(on,label)=>'<label><input type="checkbox" '+(on?'checked':'')+'> '+esc(label)+'</label>';
+ const box=deskPop('Personalizza','<h3>Sezioni</h3><small>Usa le frecce per cambiare ordine. Le sezioni nascoste conservano i dati.</small><div id="sectionsList"></div><p role="status"></p><h3>Barra delle risorse</h3><div id="pinList">'+[...sheet.resources.map((r,i)=>check(pins[i],r.name)),check(d.ca,'Classe armatura'),check(d.speed,'Velocità')].map(x=>'<div class="drow">'+x+'</div>').join('')+'</div><button class="strong">Salva preferenze</button>');
+ const list=box.querySelector('#sectionsList');
+ function show(){
+  list.innerHTML=d.order.map((n,j)=>'<div class="drow">'+check(!d.hidden.includes(n),tabs[n][0])+
+  [-1,1].map(m=>'<button aria-label="Sposta '+tabs[n][0]+(m<0?' su':' giù')+'" '+(j+m<0||j+m>=6?'disabled':'')+'>'+(m<0?'↑':'↓')+'</button>').join('')+'</div>').join('');
+  [...list.children].forEach((row,j)=>{
+   const n=d.order[j];
+   row.querySelector('input').onchange=e=>{d.hidden=d.hidden.filter(x=>x!==n);if(!e.target.checked)d.hidden.push(n)};
+   row.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{d.order.splice(j+(k?1:-1),0,d.order.splice(j,1)[0]);show()});
+  });
+ }
+ show();
+ box.querySelector('.strong').onclick=()=>{
+  if(d.hidden.length===6){box.querySelector('p').textContent='Lascia visibile almeno una sezione.';box.scrollTop=0;return}
+  const a=[...box.querySelectorAll('#pinList input')].map(x=>x.checked);
+  d.speed=a.pop();d.ca=a.pop();sheet.resources.forEach((r,i)=>r.pinned=a[i]);
+  sheet.desk=d;box.close();saveSheet();draw();
+ };
+}
+function deskCalc(r,t,op,n){
+ let value=r.value,temp=t?.value??0;
+ if(op===0){const used=Math.min(n,Math.max(0,temp));temp-=used;value=Math.max(0,value-n+used)}
+ else if(op===1)value+=n;
+ else value=n;
+ if(op!==0&&(r.max>0||r.capped))value=Math.min(value,r.max);
+ return {value,temp};
+}
+function deskAmount(i){
+ const r=sheet.resources[i],hp=hpRow(r),t=hp?sheet.resources.find(x=>x!==r&&tmpRow(x)):null;
+ const box=deskPop(r.name,'<div class="drow spread ops">'+(hp?['Danni','Cure','Imposta']:['Sottrai','Aggiungi','Imposta']).map(x=>'<button>'+x+'</button>').join('')+'</div><label>Quantità<input type="number" id="delta" inputmode="numeric" min="0" max="9999999" step="1" required value="1"></label><div class="drow spread nums">'+[1,5,10,20].map(n=>'<button>+'+n+'</button>').join('')+'<button>0</button></div><p class="preview" aria-live="polite"></p><button class="strong">Applica</button>');
+ const input=box.querySelector('input'),ok=box.querySelector('.strong'),ops=box.querySelectorAll('.ops button');
+ let op=0;
+ function preview(){
+  ops.forEach((b,j)=>b.setAttribute('aria-pressed',j===op));
+  ok.disabled=!input.validity.valid;
+  const a=deskCalc(r,t,op,+input.value);
+  box.querySelector('p').textContent=ok.disabled?'Inserisci un numero intero positivo o zero.':r.value+' → '+a.value+(r.max>0?' / '+r.max:'')+(t&&op===0?'\n'+t.name+' '+t.value+' → '+a.temp:'');
+  return a;
+ }
+ ops.forEach((b,j)=>b.onclick=()=>{op=j;preview()});
+ box.querySelectorAll('.nums button').forEach(b=>b.onclick=()=>{input.value=b.textContent==='0'?0:Number(input.value)+Number(b.textContent);preview()});
+ input.oninput=preview;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok.click()}};
+ ok.onclick=()=>{const a=preview();if(ok.disabled)return;r.value=a.value;if(t)t.value=a.temp;box.close();saveSheet();
+ const open=[...document.querySelectorAll('#view details')].map(e=>e.open);
+ const scroll=window.scrollY;
+ draw();
+ document.querySelectorAll('#view details').forEach((e,j)=>{if(open[j])e.open=true});
+ window.scrollTo(0,scroll);
+ };
+ input.value='';input.placeholder='0';preview();input.focus();
+}
+const deskRules=OPTIONS.filter(x=>x.type==='Condizione'||(x.type==='Azione'&&!['Attacco','Magia','Ricerca','Utilizzo','Studio','Influenza'].includes(x.name))||(x.type==='Regola'&&/^(vantaggio|svantaggio|concentrazione|tiro salvezza|attacco di opportunità|colpo senz'armi|copertura|terreno difficile|ispirazione eroica|riposo breve|riposo lungo)$/i.test(x.name)));
+const ruleIndex=new Map(deskRules.map((x,i)=>[x.name.toLowerCase(),i]));
+const rulePattern=new RegExp('(?<![\\p{L}\\p{N}])('+[...ruleIndex.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\p{N}])','giu');
+function lex(text){
+ let start=0,out='';text=String(text??'');
+ for(const m of text.matchAll(rulePattern)){
+  const id=ruleIndex.get(m[0].toLowerCase());
+  out+=esc(text.slice(start,m.index))+'<button type="button" class="lex" onclick="deskRule('+id+')">'+esc(m[0])+'</button>';
+  start=m.index+m[0].length;
+ }
+ return out+esc(text.slice(start));
+}
+function deskRule(i){
+ const r=deskRules[i];
+ deskPop(r.name,'<small>Compendio · '+esc(r.type)+'</small><p>'+esc(r.description)+'</p><a style="color:inherit" target="_blank" rel="noopener" href="'+esc(r.source)+'">SRD 5.2.1 italiano ↗</a>');
+}
+const starGroups={abilities:'Capacità e magie',attacks:'Attacchi',skills:'Abilità',saves:'Tiri salvezza',notes:'Riferimenti',inventory:'Inventario',journalEntries:'Diario',lore:'Lore'};
+function starState(k,i){return k==='lore'?sheet.desk.lore.includes(i):sheet[k][i].favorite===true}
+function star(k,i){
+ const yes=starState(k,i);
+ return '<button class="starPin" data-star="'+k+':'+i+'" aria-pressed="'+yes+'" onclick="deskStar(this)">'+(yes?'★ Nei preferiti':'☆ Aggiungi ai preferiti')+'</button>';
+}
+function deskStar(btn){
+ const [k,v]=btn.dataset.star.split(':'),i=Number(v),yes=!starState(k,i);
+ if(k==='lore')sheet.desk.lore=yes?[...sheet.desk.lore,i]:sheet.desk.lore.filter(n=>n!==i);
+ else sheet[k][i].favorite=yes;
+ saveSheet();
+ document.querySelectorAll('[data-star="'+k+':'+i+'"]').forEach(b=>{b.setAttribute('aria-pressed',yes);b.textContent=yes?'★ Nei preferiti':'☆ Aggiungi ai preferiti'});
+}
+function deskFav(){
+ let html='';
+ for(const [k,name] of Object.entries(starGroups)){
+  let group='';
+  (k==='lore'?lore:sheet[k]||[]).forEach((a,i)=>{
+   if(!starState(k,i))return;
+   let content='';
+   if(k==='abilities')content=actionBadges(a)+'<p>'+lex(a.description)+'</p>';
+   if(k==='attacks')content=actionBadges(a,true)+'<p>'+attackHint(a)+'<br>'+esc(a.range)+'</p>'+attackDice(a);
+   if(k==='skills'||k==='saves')content='<p>'+rollHint(a.value)+'</p>'+diceLink(a.name,1,20,a.value);
+   if(k==='inventory')content='<p>Quantità · '+esc(a.qty)+'</p><p>'+lex(a.note)+'</p>';
+   if(k==='lore')content='<p>'+esc(a[1].join('\n\n'))+'</p>';
+   if(k==='notes'||k==='journalEntries')content='<p>'+lex(a.text)+'</p>';
+   group+='<details><summary>'+esc(k==='lore'?a[0]:a.name||a.title||a.date||'Pagina')+'</summary>'+content+star(k,i)+'</details>';
+  });
+  if(group)html+='<h3>'+name+'</h3>'+group;
+ }
+ deskPop('Preferiti',html||'<p>Apri una capacità, un attacco, un oggetto, una prova o una pagina e premi ☆ per ritrovarla qui.</p>');
+}
+
 window.sheet=loadSheet();
 function toast(m){const t=document.querySelector('#toast');t.hidden=false;t.textContent=m;clearTimeout(lastToast);lastToast=setTimeout(()=>t.hidden=true,3200)}
 function menuToggle(){const m=document.querySelector('#menu');m.hidden=!m.hidden;document.querySelector('#settings').setAttribute('aria-expanded',!m.hidden)}
 function actionMenu(k){menuToggle();({theme:()=>openEditor('theme'),import:importSheet,export:exportSheet,new:newSheet})[k]()}
 document.addEventListener('click',e=>{if(!e.target.closest('#menu,#settings')&&!document.querySelector('#menu').hidden)menuToggle()});
-function go(i){active=i;draw()}
+function go(i){active=i;draw();document.getElementById('tabs').scrollIntoView({block:'nearest'})}
 function panel(title,ico,section,content){return '<section class="panel"><div class="panelhead"><span class="emblem">'+icon(ico)+'</span><h2>'+esc(title)+'</h2>'+editButton(section,title)+'</div><div class="pad">'+content+'</div></section>'}
 function editButton(k,title){return '<button class="edit" aria-label="Modifica '+esc(title)+'" onclick="openEditor(\''+k+'\')">'+icon('edit')+'</button>'}
 function cols(a,b){return '<div class="cols"><div class="stack">'+a+'</div><div class="stack">'+b+'</div></div>'}
 function empty(k){return '<button class="miniLink" onclick="openEditor(\''+k+'\')">+ Aggiungi voce</button>'}
 function change(k,i,inc){const row=sheet[k][i],field=k==='inventory'?'qty':'value';let n=Math.max(0,Number(row[field])+inc);if(k==='resources'&&(row.max>0||row.capped))n=Math.min(n,row.max);row[field]=n;saveSheet();draw();document.getElementById('b-'+k+'-'+i+'-'+inc)?.focus({preventScroll:true})}
-function controls(k,i,v,max){const label=esc(sheet[k][i].name);return '<div class="counter">'+[-1,0,1].map(n=>n?'<button id="b-'+k+'-'+i+'-'+n+'" onclick="change(\''+k+'\','+i+','+n+')" aria-label="'+(n>0?'Aumenta ':'Riduci ')+label+'">'+(n>0?'+':'−')+'</button>':'<b>'+esc(fmt(v))+(max?' <small>/ '+esc(fmt(max))+'</small>':'')+'</b>').join('')+'</div>'}
+function controls(k,i,v,max){const label=esc(sheet[k][i].name);return '<div class="counter">'+[-1,0,1].map(n=>n?'<button id="b-'+k+'-'+i+'-'+n+'" onclick="change(\''+k+'\','+i+','+n+')" aria-label="'+(n>0?'Aumenta ':'Riduci ')+label+'">'+(n>0?'+':'−')+'</button>':(k==='resources'?'<button class="amount" aria-label="Regola '+label+'" onclick="deskAmount('+i+')">':'')+'<b>'+esc(fmt(v))+(max?' <small>/ '+esc(fmt(max))+'</small>':'')+'</b>'+(k==='resources'?'</button>':'')).join('')+'</div>'}
 function magicPool(row){if(row.category==='magical')return true;if(row.category==='physical')return false;return /slot|punti (magia|stregoneria)|magia del patto|mana/i.test(row.name)}
 function resources(full,group='all'){
   const items=sheet.resources.map((row,index)=>({row,index})).filter(({row})=>group==='all'||(group==='magic'?magicPool(row):!magicPool(row)));
@@ -18305,12 +18484,12 @@ function resources(full,group='all'){
   const rows=visible.map(({row:r,index:i})=>{
     const vitality=r.restRule==='hp'||/^(punti (ferita|vita)|pf|hp|hit points)$/i.test(r.name.trim()),low=vitality&&r.max>0&&2*r.value<=r.max,c=vitality?(low?'bloodied':''):/temp/i.test(r.name)?'temp':'focus';
     const bar=r.max>0?'<div class="track '+c+'"><i style="width:'+Math.min(100,Math.max(0,100*r.value/r.max))+'%"></i></div>':'';
-    return '<div class="resrow" '+(group==='physical'?'data-resource="'+i+'"':'')+'>'+(group==='physical'?'<button type="button" class="grip" aria-label="Riordina '+esc(r.name)+'" title="Trascina o usa le frecce">⠿</button>':'')+'<div class="resicon '+c+'">'+icon(vitality?'heart':c==='temp'?'shield':'spark')+'</div><div class="resbody"><div class="reslabel">'+esc(r.name)+(low?' <small class="hp-state">'+(r.value<=0?'A 0 PF':'Sanguinante')+'</small>':'')+'</div>'+bar+(full&&r.note?'<small class="muted">'+esc(r.note)+'</small>':'')+'</div>'+controls('resources',i,r.value,r.max)+'</div>';
+    return '<div class="resrow" '+(group==='physical'?'data-resource="'+i+'"':'')+'>'+(group==='physical'?'<button type="button" class="grip" aria-label="Riordina '+esc(r.name)+'" title="Trascina o usa le frecce">⠿</button>':'')+'<div class="resicon '+c+'">'+icon(vitality?'heart':c==='temp'?'shield':'spark')+'</div><div class="resbody"><div class="reslabel">'+esc(r.name)+(low?' <small class="hp-state">'+(r.value<=0?'A 0 PF':'Sanguinante')+'</small>':'')+'</div>'+bar+(full&&r.note?'<small class="muted">'+lex(r.note)+'</small>':'')+'</div>'+controls('resources',i,r.value,r.max)+'</div>';
   }).join('');
   const more=active===0&&items.length>3?'<button class="miniLink" onclick="allResources=!allResources;draw()">'+(allResources?'Mostra meno':'Tutte le risorse ('+items.length+')')+'</button>':'';
   return panel(group==='magic'?'Slot e risorse magiche':'Risorse vitali',group==='magic'?'spark':'heart','resources',(rows||(group==='magic'?'<button class="miniLink" onclick="openCompendium(\'slot\')">Configura gli slot</button>':empty('resources')))+more+(group!=='magic'?restButtons():''));
 }
-function metrics(){const m=sheet.metrics;return panel('Statistiche rapide','gauge','metrics','<div class="metrics">'+[['shield',m.ca,'Classe armatura'],['bolt',sign(m.initiative),'Iniziativa'],['wind',fmt(m.speed)+' m','Velocità'],['target',sign(m.proficiency),'Competenza']].map(([i,v,l])=>'<div class="metric">'+icon(i)+'<strong>'+esc(v)+'</strong><small>'+l+'</small></div>').join('')+'</div>')}
+function metrics(){const m=sheet.metrics;return panel('Statistiche rapide','gauge','metrics','<div class="metrics">'+[['shield',m.ca,'Classe armatura'],['bolt',sign(m.initiative),'Iniziativa'],['wind',fmt(m.speed)+' m','Velocità'],['target',sign(m.proficiency),'Competenza']].map(([i,v,l])=>'<div class="metric">'+icon(i)+'<strong>'+(i==='bolt'?(diceLink(l,1,20,Number(m.initiative),v)||esc(v)):esc(v))+'</strong><small>'+l+'</small></div>').join('')+'</div>')}
 function stats(){return panel('Caratteristiche','die','stats','<div class="stats">'+sheet.stats.map((v,i)=>'<div class="stat"><label>'+['FOR','DES','COS','INT','SAG','CAR'][i]+'</label><strong>'+esc(v)+'</strong><span>'+sign(Math.floor((v-10)/2))+'</span></div>').join('')+'</div>')}
 const timingLabels={attack:['1 attacco','Nel tuo turno'],action:['Azione','Nel tuo turno'],bonus:['Azione bonus','Nel tuo turno'],reaction:['Reazione','Al verificarsi dell’innesco'],shared:['Stessa reazione','Durante la reazione iniziale'],passive:['Passiva','Sempre, se applicabile'],rider:['Nessuna azione aggiuntiva','Quando si verifica la condizione'],long:['Lancio prolungato','Più turni'],unknown:['Tempo da specificare','Consulta la capacità']};
 const spellClock=new Map([...SPELLS,...PHB_SPELLS].flatMap(s=>[s.name,s.englishName,...(s.aliases||[])].filter(Boolean).map(n=>[n.toLocaleLowerCase('it').trim(),s.time])));
@@ -18357,6 +18536,17 @@ function actionBadges(a,attack=false){
 }
 function turnGuide(){return '<details class="turn-guide"><summary>Azioni, bonus e reazioni durante il round</summary><p><b>Nel tuo turno</b> hai un’azione e puoi usare una sola azione bonus se una capacità te lo permette. Con l’azione Attacco effettui uno o più attacchi secondo i tuoi privilegi.</p><p><b>Reazione</b> • Puoi usarla anche nel tuo turno. Dopo averla spesa, la recuperi all’inizio del tuo prossimo turno.</p><p><b>Attacco di opportunità</b> • Spendi la reazione per un attacco in mischia con un’arma o un colpo senz’armi appena prima che una creatura visibile esca dalla tua portata usando il proprio movimento, azione, bonus o reazione. Disimpegno, teletrasporto e spostamento imposto senza usare tali risorse normalmente lo evitano.</p><p><b>Preparare</b> • Nel tuo turno spendi l’azione e dichiari un innesco percepibile. Prima del tuo prossimo turno puoi reagire subito dopo l’innesco. Per preparare una magia con tempo di lancio di un’azione, la lanci ora pagando il costo e mantieni la concentrazione fino al rilascio.</p></details>'}
 
+function diceLink(title,n,s,m,label){
+ if(!Number.isInteger(m)||Math.abs(m)>9999||n<1||n>100)return '';
+ return '<button type="button" class="rollLink" data-roll-title="'+esc(title)+'" data-dice="'+[n,s,m].join(',')+'">'+esc(label||('Tira '+n+'d'+s+(m?sign(m):'')))+'</button>';
+}
+function attackDice(a){
+ const hit=String(a.hit??'').replace(/−/g,'-').replace(/\s/g,'');
+ let html=/^(?:(?:1d20)?[+-]\d+|\d+)$/i.test(hit)?diceLink(a.name+' · Attacco',1,20,Number(hit.replace(/^1d20/i,''))):'';
+ const d=String(a.damage??'').replace(/−/g,'-').trim().match(/^(\d*)d(100|20|12|10|8|6|4)(?:\s*([+-])\s*(\d+))?(?:\s+(?:contundente|perforante|tagliente|forza|fuoco|freddo|acido|veleno|radiante|necrotico|psichico|fulmine|tuono)(?: o forza)?)?$/i);
+ if(d)html+=diceLink(a.name+' · Danni',Number(d[1]||1),Number(d[2]),d[3]?Number(d[3]+d[4]):0);
+ return html;
+}
 function rollHint(value){
   return value>0?'Tira 1d20 e aggiungi '+value+'.':value<0?'Tira 1d20 e sottrai '+Math.abs(value)+'.':'Tira 1d20 senza modificatori.';
 }
@@ -18373,7 +18563,7 @@ function attackHint(a){
 function attacks(magical=false){
   const list=sheet.attacks.filter(a=>(a.category==='magical')===magical&&matchesTiming(a,true));
   if((magical||tabFilters[active]!=='all')&&!list.length)return '';
-  const table=list.length?'<table class="rows"><thead><tr><th>Attacco</th><th>Tiro / CD</th><th>Danni</th><th>Portata</th></tr></thead><tbody>'+list.map(a=>'<tr>'+[a.name,a.hit,a.damage,a.range].map((v,i)=>'<td>'+(i===0?'<details class="roll-attack"><summary>'+esc(v)+'</summary><p>'+attackHint(a)+'</p></details>'+actionBadges(a,true):esc(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table>':empty('attacks');
+  const table=list.length?'<table class="rows"><thead><tr><th>Attacco</th><th>Tiro / CD</th><th>Danni</th><th>Portata</th></tr></thead><tbody>'+list.map(a=>'<tr>'+[a.name,a.hit,a.damage,a.range].map((v,i)=>'<td>'+(i===0?'<details class="roll-attack"><summary>'+esc(v)+'</summary><p>'+attackHint(a)+'</p>'+attackDice(a)+star('attacks',sheet.attacks.indexOf(a))+'</details>'+actionBadges(a,true):esc(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table>':empty('attacks');
   return panel(magical?'Attacchi magici':'Attacchi fisici',magical?'spark':'swords','attacks',table);
 }
 function vals(title,k,i){
@@ -18382,13 +18572,13 @@ function vals(title,k,i){
   const max=values.length?Math.max(...values)+1:1;
   const unit=100/(max-min);
   const origin=Math.min(max,Math.max(min,0));
-  const entries=rows.map(o=>{
+  const entries=rows.map((o,idx)=>{
     const value=Number(o.value),width=unit*Math.abs(value-origin);
-    return '<details class="roll-stat"><summary class="valrow bonus-row"><span>'+esc(o.name)+'</span><b>'+esc(sign(value))+'</b><span aria-hidden="true" class="bonus-scale"><i class="'+(value<0?'negative':'positive')+'" style="width:'+width+'%"></i></span></summary><p>'+rollHint(value)+'</p></details>';
+    return '<details class="roll-stat"><summary class="valrow bonus-row"><span>'+esc(o.name)+'</span><b>'+esc(sign(value))+'</b><span aria-hidden="true" class="bonus-scale"><i class="'+(value<0?'negative':'positive')+'" style="width:'+width+'%"></i></span></summary><p>'+rollHint(value)+'</p>'+diceLink(o.name,1,20,value)+star(k,idx)+'</details>';
   }).join('');
   return panel(title,i,k,'<div class="twolist" style="--zero:'+((origin-min)*unit)+'%">'+entries+'</div>');
 }
-function conditions(){return panel('Condizioni attive','shield','conditions',(sheet.conditions.length?sheet.conditions.map(c=>'<div class="note">'+esc(c)+'</div>').join(''):'<p class="muted">Nessuna condizione attiva.</p>')+'<button class="miniLink" onclick="openCompendium(\'Condizione\')">Scegli una condizione</button>')}
+function conditions(){return panel('Condizioni attive','shield','conditions',(sheet.conditions.length?sheet.conditions.map(c=>'<div class="note">'+lex(c)+'</div>').join(''):'<p class="muted">Nessuna condizione attiva.</p>')+'<button class="miniLink" onclick="openCompendium(\'Condizione\')">Scegli una condizione</button>')}
 function moreStats(){return panel('Progressione','steps','metrics','<div class="valrow">Livello <b>'+esc(sheet.level)+'</b></div><div class="valrow">Punti esperienza <b>'+esc(fmt(sheet.metrics.xp))+'</b></div><div class="valrow">CD delle capacità <b>'+esc(sheet.metrics.dc)+'</b></div><div class="valrow">Percezione passiva <b>'+esc(sheet.metrics.passive)+'</b></div><button class="miniLink" onclick="openProgress()">Aggiorna livello</button>')}
 function prepareSpell(index,checked){
   sheet.abilities[index].prepared=checked;
@@ -18399,7 +18589,7 @@ function abilityGroup(category,title,ico){
     const group=abilityCategory(a);
     if(group!==category||!matchesTiming(a))return '';
     const prep=group==='spell'?'<label class="prep"><input type="checkbox" onchange="prepareSpell('+i+',this.checked)" '+(a.prepared?'checked':'')+'> Preparato</label>':'';
-    return '<details class="detail"><summary>'+esc(a.name)+actionBadges(a)+'</summary>'+prep+'<p>'+esc(a.description)+'</p></details>';
+    return '<details class="detail"><summary>'+esc(a.name)+actionBadges(a)+'</summary>'+prep+'<p>'+lex(a.description)+'</p>'+star('abilities',i)+'</details>';
   }).join('');
   if(!rows&&tabFilters[active]!=='all')return '';
   const catalog=category==='spell'||category==='cantrip';
@@ -18411,8 +18601,8 @@ function magicStats(){
   const tags=[['Caratteristica',m.spellAbility],['Tiro per colpire',m.spellAttack],['CD incantesimi',m.spellDC]];
   return panel('Magia','book','metrics',tags.map(([k,v])=>'<div class="valrow"><span>'+k+'</span><b>'+esc(v===''||v==null?'—':v)+'</b></div>').join('')+'<button class="miniLink" onclick="openCompendium(\'slot\')">Configura slot incantesimo</button>');
 }
-function bag(k,title,i){return panel(title,i,k,sheet[k].map((r,idx)=>'<div class="resrow coin"><div class="reslabel">'+esc(r.name)+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</div>'+controls(k,idx,k==='inventory'?r.qty:r.value)+'</div>').join('')||empty(k))}
-function notes(){return panel('Riferimenti del personaggio','quill','notes',sheet.notes.map(n=>'<details class="detail"><summary>'+esc(n.name)+'</summary><p>'+esc(n.text)+'</p></details>').join('')||empty('notes'))}
+function bag(k,title,i){return panel(title,i,k,sheet[k].map((r,idx)=>'<div class="resrow coin"><div class="reslabel">'+esc(r.name)+(r.note?'<small>'+lex(r.note)+'</small>':'')+'</div>'+controls(k,idx,k==='inventory'?r.qty:r.value)+'</div>').join('')||empty(k))}
+function notes(){return panel('Riferimenti del personaggio','quill','notes',sheet.notes.map((n,i)=>'<details class="detail"><summary>'+esc(n.name)+'</summary><p>'+lex(n.text)+'</p>'+star('notes',i)+'</details>').join('')||empty('notes'))}
 function picker(label,k=''){return '<button class="btn" onclick="openCompendium(\''+k+'\')">'+icon('book')+label+'</button>'}
 function characterTemplate(){
  const character=JSON.parse(JSON.stringify(BLANK_SHEET));
@@ -18445,7 +18635,7 @@ function characterTemplate(){
  esempi:{classLevels:[{name:'Guerriero',level:1,subclass:''}],resources:[{name:'Slot incantesimo · livello 1',value:2,max:2,note:'',category:'magical'}],attacks:[{name:'Pugnale',hit:'+4',damage:'1d4+2 perforanti',range:'1,5 m',category:'physical'}],abilities:[{name:'Luce',type:'Trucchetto',category:'cantrip',level:0,cost:'Nessuno slot',description:'Illumina un oggetto.'}],inventory:[{name:'Corda',qty:1,note:'15 m',carryState:'packed'}],notes:[{name:'Da confermare',text:'Lingue da concordare con il master.'}],journalEntries:[{date:'12 Mirtul',title:'Arrivo al porto',text:'Racconto della giornata.'}],conditions:['Prono']}},character};
 }
 function exportTemplate(){showCharacterExport('modello-personaggio-IA.json',JSON.stringify(characterTemplate(),null,2),true)}
-function expandPortrait(){
+function expandPortrait(){if(!sheet.portrait&&sheet.desk.play)return;
  if(!sheet.portrait){openEditor('profile');return}
  const d=document.createElement('dialog');d.className='portrait-viewer';d.setAttribute('aria-label','Ritratto di '+sheet.name);
  const img=new Image();img.src=sheet.portrait;img.alt=sheet.name;
@@ -18458,7 +18648,7 @@ const lore=[["Attilan e l’epoca d’oro", ["Anticamente questa parte del conti
 function loreFilter(q){
  const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const words=norm(q.trim()).split(/\s+/);
- return lore.filter(([h,lines])=>words.every(w=>norm([h,...lines].join(' ')).includes(w))).map(([h,lines,pics])=>'<details class="lore-entry" '+(q.trim()?'open':'')+'><summary>'+esc(h)+'</summary>'+lines.map(t=>'<p>'+esc(t)+'</p>').join('')+pics.map(src=>'<img loading="lazy" alt="Illustrazione del master — '+esc(h)+'" src="'+src+'">').join('')+'</details>').join('')||'<p>Nessun risultato.</p>';
+ return lore.filter(([h,lines])=>words.every(w=>norm([h,...lines].join(' ')).includes(w))).map(([h,lines,pics])=>'<details class="lore-entry" '+(q.trim()?'open':'')+'><summary>'+esc(h)+'</summary>'+star('lore',lore.findIndex(x=>x[1]===lines))+lines.map(t=>'<p>'+esc(t)+'</p>').join('')+pics.map(src=>'<img loading="lazy" alt="Illustrazione del master — '+esc(h)+'" src="'+src+'">').join('')+'</details>').join('')||'<p>Nessun risultato.</p>';
 }
 function loreView(){return '<section class="panel pad"><h2>Nortambia</h2><label>Cerca nella lore <input type="search" oninput="document.getElementById(&quot;loreRows&quot;).innerHTML=loreFilter(this.value)"></label><div id="loreRows">'+loreFilter('')+'</div></section>'}
 function arrangeOverview(){
@@ -18483,8 +18673,11 @@ function readableAccent(color){
   while(luminance()>.155) for(let i=0;i<3;i++)rgb[i]=Math.floor(rgb[i]*.95);
   return '#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
 }
-function draw(){const s=sheet;document.documentElement.style.setProperty('--accent',readableAccent(s.theme));document.documentElement.style.setProperty('--deep','color-mix(in srgb,'+readableAccent(s.theme)+' 66%,#061512)');document.querySelector('#hero').innerHTML='<button class="portrait" onclick="expandPortrait()" aria-label="Apri il ritratto a pieno schermo">'+(s.portrait?'<img alt="Ritratto del personaggio" src="'+esc(s.portrait)+'">':icon('user'))+'</button><div class="heroText"><div class="eyebrow">'+icon('pin')+esc(s.campaign||'Campagna')+' <span>·</span> '+esc(s.edition)+'</div><h2 class="sheetname">'+esc(s.name)+'</h2><div class="herochips"><span class="chip level">Livello '+esc(s.level)+'</span>'+[[s.className,s.subclass].filter(Boolean).join(' · '),s.species,s.background].filter(Boolean).map(v=>'<span class="chip">'+esc(v)+'</span>').join('')+'</div>'+(s.quote?'<p class="quote">«'+esc(s.quote)+'»</p>':'')+'</div><button class="btn heroedit" onclick="openEditor(\'profile\')" aria-label="Modifica profilo">'+icon('edit')+' Modifica profilo</button>';
-document.querySelector('#tabs').innerHTML=tabs.map(([t,i],n)=>'<button class="tab '+(active===n?'active':'')+'" '+(active===n?'aria-current="page"':'')+' onclick="go('+n+')">'+icon(i)+t+'</button>').join('');
+function draw(){const s=sheet;deskInit(s);deskBar();
+const visible=s.desk.order.filter(n=>!s.desk.hidden.includes(n));
+if(!visible.includes(active))active=visible[0];
+document.documentElement.style.setProperty('--accent',readableAccent(s.theme));document.documentElement.style.setProperty('--deep','color-mix(in srgb,'+readableAccent(s.theme)+' 66%,#061512)');document.querySelector('#hero').innerHTML='<button class="portrait" onclick="expandPortrait()" aria-label="Apri il ritratto a pieno schermo">'+(s.portrait?'<img alt="Ritratto del personaggio" src="'+esc(s.portrait)+'">':icon('user'))+'</button><div class="heroText"><div class="eyebrow">'+icon('pin')+esc(s.campaign||'Campagna')+' <span>·</span> '+esc(s.edition)+'</div><h2 class="sheetname">'+esc(s.name)+'</h2><div class="herochips"><span class="chip level">Livello '+esc(s.level)+'</span>'+[[s.className,s.subclass].filter(Boolean).join(' · '),s.species,s.background].filter(Boolean).map(v=>'<span class="chip">'+esc(v)+'</span>').join('')+'</div>'+(s.quote?'<p class="quote">«'+esc(s.quote)+'»</p>':'')+'</div><button class="btn heroedit" onclick="openEditor(\'profile\')" aria-label="Modifica profilo">'+icon('edit')+' Modifica profilo</button>';
+document.querySelector('#tabs').innerHTML=visible.map(n=>{const [t,i]=tabs[n];return '<button class="tab '+(active===n?'active':'')+'" '+(active===n?'aria-current="page"':'')+' onclick="go('+n+')">'+icon(i)+t+'</button>'}).join('');
 const views=[
   ()=>'<div class="overview-grid">'+metrics()+stats()+vals('Abilità','skills','die')+resources(allResources,'physical')+moreStats()+notes()+'</div>',
   ()=>filterBar()+turnGuide()+cols(attacks()+abilityGroup('nonmagical','Tecniche e capacità','swords'),conditions()+vals('Tiri salvezza','saves','shield')),
@@ -18493,4 +18686,96 @@ const views=[
 ];
 const root=document.documentElement.style;root.setProperty('--bg',s.backgroundColor||'#f6f4ea');root.setProperty('--ink',s.textColor||'#252c26');document.getElementById('view').innerHTML=views[active]();arrangeOverview();}
 document.querySelectorAll('[data-icon]').forEach(x=>x.innerHTML=icon(x.dataset.icon));document.querySelector('.brand').onclick=e=>{e.preventDefault();go(0)};draw();
-</script></body></html>
+</script><style>
+#diceBox{width:min(440px,95vw);padding:18px;margin:auto;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:16px;max-height:92dvh;overflow:auto}
+#diceBox::backdrop{background:#07191199}
+#diceBox header,#diceBox .dr{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#diceBox header{font: bold 1.5rem Georgia;margin-bottom:12px}
+#diceBox button,#diceBox input,.rollLink{border-radius:8px;background:var(--wash);color:var(--ink);padding:8px;font-size:16px;min-height:42px}
+#diceBox button{flex:1;padding:5px 2px}
+#diceBox header button{flex:0 0 42px}
+#diceBox button[aria-pressed=true],#diceBox #castDice{background:var(--deep);color:white}
+#diceBox label{flex:1;font-size:14px}
+#diceBox input{width:100%;display:block;border:1px solid var(--muted);margin:4px 0 12px}
+#diceBox .dr{margin-bottom:12px}
+#diceBox #castDice{width:100%;font-weight:bold}
+#diceBox output{display:block;text-align:center;overflow-wrap:anywhere;margin:10px 0;line-height:1.45}
+#diceBox output strong{display:block;font: bold 44px Georgia}
+#diceBox summary{cursor:pointer}
+#diceBox li{margin:8px 0;overflow-wrap:anywhere}
+#diceBox [hidden]{display:none}
+button.rollLink{display:block;margin:6px 0;font-size:14px;font-weight:600;min-height:34px;padding:5px 9px}
+.metric button.rollLink{margin:auto;background:none;font:inherit;padding:0;min-height:0;border-bottom:1px dotted currentColor;border-radius:0}
+@media(max-width:380px){#diceBox{padding:12px}#diceBox button{font-size:14px}.mastin .logotype,.mastin .divider{display:none}}
+</style>
+<dialog id="diceBox" aria-labelledby="diceHead">
+<header><span id="diceHead">Dadi</span><button type="button" aria-label="Chiudi dadi">×</button></header>
+<form>
+<div class="dr" id="faces"></div>
+<div class="dr"><label>Quantità<input type="number" min="1" max="100" required value="1" inputmode="numeric"></label><label>Modificatore<input type="number" min="-9999" max="9999" value="0"></label></div>
+<div class="dr" id="modes"></div>
+<button id="castDice">Tira</button>
+</form>
+<output aria-live="polite" aria-atomic="true"></output>
+<details><summary>Ultimi 10 tiri · fino alla chiusura della pagina</summary><ol></ol></details>
+</dialog>
+<script>
+(()=>{
+ const box=document.querySelector('#diceBox'), find=s=>box.querySelector(s);
+ const [qty,bonus]=box.querySelectorAll('input'),out=find('output'),modes=find('#modes');
+ let sides=20,mode=0,title='';
+ const names=['Normale','Vantaggio','Svantaggio'];
+ function choices(group,items,choose){
+  items.forEach((name,i)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=name;
+   b.onclick=()=>{choose(i);refresh()};group.append(b);
+  });
+ }
+ const sizes=[4,6,8,10,12,20,100];
+ choices(find('#faces'),sizes.map(s=>'d'+s),i=>sides=sizes[i]);
+ choices(modes,names,i=>mode=i);
+ function formula(){return qty.value+'d'+sides+(+bonus.value?' '+sign(+bonus.value):'')}
+ function refresh(){
+  out.replaceChildren();
+  modes.hidden=sides!==20||+qty.value!==1;
+  if(modes.hidden)mode=0;
+  [...modes.children].forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
+  [...find('#faces').children].forEach((b,i)=>b.setAttribute('aria-pressed',sides===sizes[i]));
+  find('#castDice').textContent='Tira '+formula();
+ }
+ find('form').oninput=refresh;
+ find('header button').onclick=()=>box.close();
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-dice]');if(!b)return;
+  const [n,s,m]=b.dataset.dice.split(',').map(Number);
+  if(!sizes.includes(s))return;
+  title=b.dataset.rollTitle||'';
+  find('#diceHead').textContent=title||'Dadi';
+  sides=s;qty.value=n;bonus.value=m;mode=0;refresh();box.showModal();
+  find('#castDice').focus({preventScroll:true});
+ });
+ function die(s){
+  const limit=4294967296-4294967296%s,word=new Uint32Array(1);
+  do{window.crypto.getRandomValues(word)}while(word[0]>=limit);
+  return 1+word[0]%s;
+ }
+ find('form').onsubmit=e=>{
+  e.preventDefault();
+  let rolls;
+  try{rolls=Array.from({length:mode?2:+qty.value},()=>die(sides))}
+  catch{out.textContent='Generatore casuale non disponibile. Nessun tiro effettuato.';return}
+  const keep=mode?rolls.indexOf((mode===1?Math.max:Math.min)(...rolls)):-1;
+  const total=(mode?rolls[keep]:rolls.reduce((a,b)=>a+b,0))+(+bonus.value);
+  const strong=document.createElement('strong');strong.textContent=total;out.replaceChildren(strong);
+  rolls.forEach((v,i)=>{
+   if(i)out.append(mode?' / ':' + ');
+   const node=document.createElement(mode&&i!==keep?'s':'span');node.textContent=v;out.append(node);
+  });
+  out.append((+bonus.value?' '+sign(+bonus.value):'')+(mode?' · '+names[mode]+' · vale '+rolls[keep]:''));
+  const li=document.createElement('li'),log=find('ol');
+  li.textContent=(title?title+' · ':'')+formula()+' = '+total+' ['+rolls.join(', ')+']'+(mode?' · '+names[mode]:'');
+  log.prepend(li);if(log.children.length>10)log.lastChild.remove();
+ };
+})();
+</script>
+</body></html>
